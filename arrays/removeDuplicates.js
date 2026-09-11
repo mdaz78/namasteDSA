@@ -50,14 +50,14 @@
  */
 
 var removeDuplicates = function (nums) {
-  let k = 0;
+  let write = 0;
 
-  for (let i = 0; i < nums.length; i++) {
-    if (nums[i] > nums[k]) {
-      k += 1;
-      nums[k] = nums[i];
+  for (let read = 0; read < nums.length; read++) {
+    if (nums[read] > nums[write]) {
+      write += 1;
+      nums[write] = nums[read];
     }
   }
 
-  return k + 1;
+  return write + 1;
 };
