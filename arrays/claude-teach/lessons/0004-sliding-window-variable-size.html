@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4 — Sliding Window (Variable Size)</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/array-viz.js"></script>
+<script src="../assets/quiz.js"></script>
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Lesson 4</p>
+<h1>Sliding Window (Variable Size)</h1>
+<p class="subtitle">The same frame, made of elastic. The right edge always stretches. The left edge only steps in when the rule breaks.</p>
+
+<div class="callout">
+<strong>Your win for this lesson.</strong> When a problem asks for the
+<em>longest</em> (or shortest) run of neighbours that follows a rule, and no size
+<em>k</em> is given, you will reach for a stretchy frame on reflex, write its
+loop from memory, and explain why a loop inside a loop is still O(n).
+</div>
+
+<h2>1. The picture — forget code for a minute</h2>
+
+<p>
+In Lesson 3 the frame held exactly <em>k</em> boxes, so both edges moved
+together. Now the frame is <strong>elastic</strong>: it has no fixed size. What
+it has instead is a <strong>rule</strong> the boxes inside must follow. For this
+lesson the rule is: <em>the total weight inside must not go over a limit.</em></p>
+
+<p>The frame has two edges, and they behave differently:</p>
+
+<ul>
+<li>The <strong>right edge</strong> always steps one box to the right. A new box (the <strong>newcomer</strong>) joins the frame. The frame stretches.</li>
+<li>The <strong>left edge</strong> stays put, unless the frame just became too heavy. Then it steps right, dropping the leftmost box (the <strong>leaver</strong>), and keeps stepping until the frame is light enough again.</li>
+</ul>
+
+<p>
+Same shape as Lesson 2: one pointer always moves, the other moves only when a
+rule says so.</p>
+
+<div class="rule-box">
+<h3>The one rule, spelled out</h3>
+<p>Every single step, exactly this happens:</p>
+<ul>
+<li><strong>STRETCH:</strong> the right edge steps right. Add the newcomer to the total.</li>
+<li><strong>TOO HEAVY?</strong> While the total is over the limit: <strong>SHRINK</strong> — subtract the leaver, step the left edge right.</li>
+<li><strong>NOTE</strong> how many boxes are in the frame now. Keep the biggest count you have seen.</li>
+</ul>
+<p><strong>Stop</strong> when the right edge has been through every box.</p>
+</div>
+
+<h2>2. Follow it on a real example</h2>
+
+<p>
+Question: <em>what is the longest run of boxes side by side with a total of at
+most 9?</em> The boxes are the same as last lesson: <code>[2, 1, 5, 1, 3, 2]</code>.</p>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:0, right:3" data-highlight="0,1,2,3"></div>
+<figcaption>After stretching to index 3: <code>2 + 1 + 5 + 1 = 9</code>. Not over 9, so no shrinking. Frame holds 4 boxes. Best so far: 4.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:0, right:4" data-highlight="0,1,2,3,4"></div>
+<figcaption>Stretch to index 4 (newcomer <code>3</code>): total <code>9 + 3 = 12</code>. Too heavy! Time to shrink.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:2, right:4" data-highlight="2,3,4"></div>
+<figcaption>Drop leaver <code>2</code> → total 10, still too heavy. Drop leaver <code>1</code> → total 9. Fine. The left edge stepped twice. Frame holds 3 boxes. Best stays 4.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:3, right:5" data-highlight="3,4,5"></div>
+<figcaption>Stretch to index 5 (newcomer <code>2</code>): total 11, too heavy. Drop leaver <code>5</code> → total 6. Frame holds 3 boxes. Right edge is through every box — stop.</figcaption>
+</figure>
+
+<table>
+<tr><th>Right edge</th><th>Newcomer</th><th>Total after stretch</th><th>Leavers dropped</th><th>Total now</th><th>Boxes in frame</th><th>Best so far</th></tr>
+<tr><td>0</td><td>2</td><td>2</td><td>—</td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>1</td><td>3</td><td>—</td><td>3</td><td>2</td><td>2</td></tr>
+<tr><td>2</td><td>5</td><td>8</td><td>—</td><td>8</td><td>3</td><td>3</td></tr>
+<tr><td>3</td><td>1</td><td>9</td><td>—</td><td>9</td><td>4</td><td>4</td></tr>
+<tr><td>4</td><td>3</td><td>12</td><td>2, 1</td><td>9</td><td>3</td><td>4</td></tr>
+<tr><td>5</td><td>2</td><td>11</td><td>5</td><td>6</td><td>3</td><td>4</td></tr>
+</table>
+
+<p>The answer is <strong>4</strong> (the boxes <code>2, 1, 5, 1</code>).</p>
+
+<h2>3. Now the code</h2>
+
+<p>
+The same rule, written down. <code>left</code> and <code>right</code> are the two
+edges of the frame.</p>
+
+<pre><code>function longestRunAtMost(nums, limit) {
+  let left = 0;
+  let total = 0;
+  let best = 0;
+
+  for (let right = 0; right &lt; nums.length; right++) {
+    total += nums[right];                    // STRETCH: newcomer joins
+
+    while (total &gt; limit) {                  // TOO HEAVY?
+      total -= nums[left];                   // SHRINK: leaver drops out
+      left += 1;
+    }
+
+    best = Math.max(best, right - left + 1); // NOTE the size
+  }
+
+  return best;
+}</code></pre>
+
+<p>
+<code>right - left + 1</code> is the number of boxes in the frame. Check it on the
+last frame above: <code>right = 5</code>, <code>left = 3</code>, so
+<code>5 − 3 + 1 = 3</code> boxes. ✓</p>
+
+<h2>4. Three "wait…" questions</h2>
+
+<div class="callout">
+<strong>"Why <code>while</code> and not <code>if</code>?"</strong> One stretch can
+need <em>several</em> drops. Look at right edge 4 above: dropping just the
+<code>2</code> left the total at 10, still over 9. It took two drops. An
+<code>if</code> would drop once and stop, leaving the frame too heavy.
+</div>
+
+<div class="callout">
+<strong>"A loop inside a loop — isn't that O(n²)?"</strong> No. Don't count the
+nesting, count the moves. The right edge only ever steps forward: at most
+<em>n</em> steps. The left edge only ever steps forward too: at most
+<em>n</em> steps. Each box enters the frame once and leaves it at most once. So
+the whole run is at most about <em>2n</em> steps: <strong>O(n)</strong> time,
+<strong>O(1)</strong> space.
+</div>
+
+<div class="callout">
+<strong>"Why did the problem say <em>positive</em> numbers?"</strong> With a
+total-based rule, dropping a leaver must make the total <em>smaller</em>. With
+negative numbers it can make it <em>bigger</em>, and the frame throws away a
+box it needed. Try <code>[1, 4, 1, −4, 4]</code> with limit 4: the true answer
+is 4 (the first four numbers total 2), but the frame drops the first
+<code>1</code> as soon as <code>1 + 4</code> is too heavy, never gets it back,
+and answers 3. (I ran it to check.) Rules that are not about a sum — like
+"at most <em>k</em> zeros" — do not have this problem.
+</div>
+
+<h2>5. The trigger — memorise this</h2>
+
+<div class="trigger">
+<strong>"Longest (or shortest) run of neighbours where a rule holds" and no size
+<em>k</em> is given</strong> → variable sliding window. Stretch the right edge
+every step. While the rule is broken, step the left edge. Note the size.
+</div>
+
+<p>Four triggers now. Say which is which from memory:</p>
+<table>
+<tr><th>The problem says…</th><th>Reach for</th></tr>
+<tr><td>Sorted array, find a pair</td><td><a href="0001-two-pointers-opposite-ends.html">Opposite-ends two pointers</a></td></tr>
+<tr><td>Remove / keep / dedupe in place</td><td><a href="0002-same-direction-read-write-pointers.html">Read / write pointers</a></td></tr>
+<tr><td>Best or average of every run of exactly <em>k</em> neighbours</td><td><a href="0003-sliding-window-fixed-size.html">Fixed sliding window</a></td></tr>
+<tr><td>Longest or shortest run of neighbours that follows a rule</td><td>Variable sliding window (this lesson)</td></tr>
+</table>
+
+<h2>6. Corner cases to check</h2>
+<table>
+<tr><th>Input</th><th>What should happen</th></tr>
+<tr><td>One number bigger than the limit, e.g. <code>[10]</code>, limit 9</td><td>Stretch makes the total 10, shrink drops that box, the frame is empty. <code>right - left + 1</code> is <code>0</code>. The answer 0 is correct: no run fits.</td></tr>
+<tr><td>Every number fits together</td><td>The left edge never moves. The answer is the whole array length.</td></tr>
+<tr><td>Limit smaller than every number</td><td>The frame empties on every step. The answer is 0.</td></tr>
+<tr><td>Empty array</td><td>The loop never runs. The answer stays at its starting value, 0.</td></tr>
+</table>
+
+<h2>7. Check yourself</h2>
+<p>Answer from memory — no scrolling up.</p>
+
+<div class="quiz" data-answer="2" data-explain="The left edge is where the oldest boxes sit, so shrinking always drops from the left. The right edge is where newcomers join.">
+<p class="q">The total goes over the limit. What do you do?</p>
+<ul>
+<li><button class="opt">Stop the loop and return the best size</button></li>
+<li><button class="opt">Drop numbers from the right until it fits</button></li>
+<li><button class="opt">Drop numbers from the left until it fits</button></li>
+<li><button class="opt">Restart the window from the very next number</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="3" data-explain="Both edges only ever move forward. Each number is added once and dropped at most once, so the inner while loop does at most n steps in total, not n per turn.">
+<p class="q">Why is this O(n) even with a while loop inside the for loop?</p>
+<ul>
+<li><button class="opt">The inner while loop always runs exactly one time</button></li>
+<li><button class="opt">Big-O always ignores any single loop nested inside another</button></li>
+<li><button class="opt">The window size never grows past a small constant</button></li>
+<li><button class="opt">Each number enters once and leaves at most once</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="0" data-explain="No fixed k, and the goal is the longest run that follows a rule: that is the variable window. Exactly-k totals are the fixed window; a sorted pair is opposite-ends pointers; removing in place is read/write.">
+<p class="q">Which problem is the signal for a variable sliding window?</p>
+<ul>
+<li><button class="opt">Longest run of neighbours where a rule holds</button></li>
+<li><button class="opt">Best total of any exactly k neighbouring numbers</button></li>
+<li><button class="opt">Find a pair of numbers summing to target</button></li>
+<li><button class="opt">Remove every copy of one value in place</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<h2>Now you try</h2>
+<p>Two practice files are waiting in <code>arrays/</code>, statements only:</p>
+
+<ul>
+<li><code>maxConsecutiveOnesIII.js</code> — LeetCode 1004. The rule is not a sum this time: <em>at most k zeros inside the frame.</em> Track a count of zeros instead of a total. This is the "longest" flavour, exactly as in the lesson.</li>
+<li><code>minSubArrayLen.js</code> — LeetCode 209. The <em>shortest</em> flavour, so the loop flips: the rule is "total is <em>at least</em> the target", and you note the size <em>inside</em> the shrink loop, while the frame is still big enough. Numbers are positive, as promised.</li>
+</ul>
+
+<p>
+Do the ones-flipping problem first. And before either of them: change
+<code>write = read</code> to <code>write += 1</code> in <code>moveZeroes.js</code>
+— it is the same "one step at a time" idea you just used for the left edge.</p>
+
+<h2>Read this next</h2>
+<p>
+<strong>Primary source:</strong> the variable-size template in Grokking the
+Coding Interview's
+<a href="https://www.grokkingthecodinginterview.com/blog/sliding-window-pattern">Sliding Window Pattern</a>
+post — expand every step, shrink with a <code>while</code>, record the answer.
+Also NeetCode's <a href="https://neetcode.io/roadmap">Sliding Window</a> section.
+More on the <a href="../reference/resources.html">Resources page</a>.</p>
+
+<div class="callout no-print">
+<strong>Your teacher is part of the loop.</strong> Try the two files, then share
+them and I'll check them. Or ask me to trace the frame on a different array,
+quiz you again, or explain anything that felt fuzzy.
+</div>
+
+<p class="footer-note">
+Terms used here: <a href="../reference/glossary.html">sliding window</a>.
+Quick reference: <a href="../reference/patterns-cheat-sheet.html">Patterns cheat sheet</a>.
+</p>
+
+<div class="nav">
+  <span><a href="0003-sliding-window-fixed-size.html">← Lesson 3</a></span>
+  <span><a href="../index.html">Course hub</a></span>
+  <span>Next: Prefix sums (ask your teacher)</span>
+</div>
+
+</body>
+</html>

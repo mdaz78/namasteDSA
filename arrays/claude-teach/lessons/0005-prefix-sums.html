@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5 — Prefix Sums</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/array-viz.js"></script>
+<script src="../assets/quiz.js"></script>
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Lesson 5</p>
+<h1>Prefix Sums</h1>
+<p class="subtitle">Do the adding once, write it down, and answer every "what is the total from here to there?" with a single subtraction.</p>
+
+<div class="callout">
+<strong>Your win for this lesson.</strong> When a problem asks for the total of
+<em>many different ranges</em> of the same array, you will reach for a prefix
+sum on reflex, write its build loop and its one-line query from memory, and
+explain why it beats re-adding every time.
+</div>
+
+<h2>1. The picture — forget code for a minute</h2>
+
+<p>
+Think of a long road with <strong>mile markers</strong>. Each marker shows how
+far you have travelled from the starting line. Marker 0 says <em>0</em>. Marker 5
+says <em>23</em>, marker 2 says <em>4</em>, and so on.</p>
+
+<p>
+Someone asks: <em>"How far is it from marker 2 to marker 5?"</em> You do not
+walk the road and add up every little stretch. You just read the two markers
+and subtract: <code>23 − 4 = 19</code>.</p>
+
+<p>
+A <strong>prefix sum</strong> is exactly that, for an array. Put a marker after
+every box. Each marker holds the <em>total of everything from the start up to
+that point</em>. Once the markers exist, the total of <em>any</em> stretch of
+boxes is one subtraction.</p>
+
+<div class="rule-box">
+<h3>The one rule, spelled out</h3>
+<p><strong>Once, at the start — write the markers:</strong> walk the boxes left to right. Start with a marker <code>0</code> ("nothing yet"). After each box, write the previous marker plus that box.</p>
+<p><strong>Then, for every question:</strong></p>
+<ul>
+<li>Find the marker at the <strong>end</strong> of the stretch.</li>
+<li>Find the marker at the <strong>start</strong> of the stretch.</li>
+<li><strong>SUBTRACT:</strong> end marker − start marker. That is the total.</li>
+</ul>
+<p>Nothing else ever happens. No re-adding boxes.</p>
+</div>
+
+<h2>2. Follow it on a real example</h2>
+
+<p>The boxes are <code>[3, 1, 4, 1, 5, 9, 2]</code>. Write the markers:</p>
+
+<figure>
+<div class="arrayviz" data-cells="3, 1, 4, 1, 5, 9, 2"></div>
+<figcaption>The boxes.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="0, 3, 4, 8, 9, 14, 23, 25"></div>
+<figcaption>The markers. Marker 0 is the starting <code>0</code>. Marker 1 is <code>0 + 3 = 3</code>. Marker 2 is <code>3 + 1 = 4</code>. Marker 3 is <code>4 + 4 = 8</code>. And so on. Marker <em>i</em> is the total of the <strong>first i boxes</strong>.</figcaption>
+</figure>
+
+<p>
+Question: <em>what is the total of the boxes at index 2 through index 5?</em>
+(That is <code>4, 1, 5, 9</code>.)</p>
+
+<figure>
+<div class="arrayviz" data-cells="3, 1, 4, 1, 5, 9, 2" data-highlight="2,3,4,5"></div>
+<figcaption>The stretch we want: index 2 to index 5.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="0, 3, 4, 8, 9, 14, 23, 25" data-pointers="l:2, r+1:6" data-highlight="2,6"></div>
+<figcaption>End marker: marker <strong>6</strong> (total of the first 6 boxes) = <code>23</code>. Start marker: marker <strong>2</strong> (total of the first 2 boxes) = <code>4</code>. <code>23 − 4 = 19</code>. And <code>4 + 1 + 5 + 9 = 19</code> ✓.</figcaption>
+</figure>
+
+<table>
+<tr><th>Question (indices)</th><th>End marker</th><th>Start marker</th><th>Answer</th></tr>
+<tr><td>2 to 5</td><td>marker 6 = 23</td><td>marker 2 = 4</td><td>23 − 4 = <strong>19</strong></td></tr>
+<tr><td>0 to 2</td><td>marker 3 = 8</td><td>marker 0 = 0</td><td>8 − 0 = <strong>8</strong></td></tr>
+<tr><td>3 to 3 (one box)</td><td>marker 4 = 9</td><td>marker 3 = 8</td><td>9 − 8 = <strong>1</strong></td></tr>
+<tr><td>0 to 6 (everything)</td><td>marker 7 = 25</td><td>marker 0 = 0</td><td>25 − 0 = <strong>25</strong></td></tr>
+</table>
+
+<p>I checked all of these, and every possible range of this array, against
+adding the boxes up by hand. They all match.</p>
+
+<h2>3. Now the code</h2>
+
+<pre><code>function buildPrefix(nums) {
+  const prefix = [0];                    // marker 0: nothing yet
+  for (let i = 0; i &lt; nums.length; i++) {
+    prefix.push(prefix[i] + nums[i]);    // previous marker + this box
+  }
+  return prefix;
+}
+
+function rangeSum(prefix, left, right) {
+  return prefix[right + 1] - prefix[left];   // end marker − start marker
+}</code></pre>
+
+<h2>4. Three "wait…" questions</h2>
+
+<div class="callout">
+<strong>"Why the extra <code>0</code> at the front?"</strong> Look at the
+"0 to 2" row: the start marker is marker 0, which holds <code>0</code>. Without
+that leading zero, any range starting at index 0 would have <em>nothing to
+subtract</em>, and you would need a special case. The zero means "the total of
+no boxes", and it makes every query the same one-liner.
+</div>
+
+<div class="callout">
+<strong>"Why <code>right + 1</code> and not <code>right</code>?"</strong> Marker
+<em>i</em> is the total of the <em>first i boxes</em>, which end at index
+<code>i − 1</code>. To include the box at index <code>right</code>, you need the
+first <code>right + 1</code> boxes. So the end marker is marker
+<code>right + 1</code>. Check it: index 5 is the last box in "2 to 5", and we used
+marker 6. ✓
+</div>
+
+<div class="callout">
+<strong>"Does this work with negative numbers?"</strong> Yes, and that is a
+difference from the variable window in Lesson 4. Subtraction does not care about
+signs. LeetCode's Range Sum Query problem has negative numbers in it and the
+formula is unchanged.
+</div>
+
+<h2>5. Why this is fast</h2>
+
+<p>
+Without markers, every question re-adds up to <em>n</em> boxes. With <em>q</em>
+questions, that is about <em>n × q</em> work. With markers you pay <em>n</em>
+once to build them, then each question costs <strong>one subtraction</strong>:
+about <em>n + q</em> work total. Build is <strong>O(n)</strong>, each query is
+<strong>O(1)</strong>.</p>
+
+<p>
+The price is memory: the marker array is <strong>O(n)</strong> space. You are
+trading space for time, exactly the "can you do better?" move from your Big-O
+course. And notice the habit again, third lesson running: <em>don't recompute
+what you already know.</em></p>
+
+<h2>6. The trigger — memorise this</h2>
+
+<div class="trigger">
+<strong>"Total (or count) of a range, asked many times on the same array"</strong>
+→ prefix sums. Build the markers once, then answer each question with
+<code>prefix[right + 1] − prefix[left]</code>.
+</div>
+
+<p>Five triggers now. Say which is which from memory:</p>
+<table>
+<tr><th>The problem says…</th><th>Reach for</th></tr>
+<tr><td>Sorted array, find a pair</td><td><a href="0001-two-pointers-opposite-ends.html">Opposite-ends two pointers</a></td></tr>
+<tr><td>Remove / keep / dedupe in place</td><td><a href="0002-same-direction-read-write-pointers.html">Read / write pointers</a></td></tr>
+<tr><td>Best or average of every run of exactly <em>k</em> neighbours</td><td><a href="0003-sliding-window-fixed-size.html">Fixed sliding window</a></td></tr>
+<tr><td>Longest or shortest run of neighbours that follows a rule</td><td><a href="0004-sliding-window-variable-size.html">Variable sliding window</a></td></tr>
+<tr><td>Total of many different ranges of one array</td><td>Prefix sums (this lesson)</td></tr>
+</table>
+
+<h2>7. Corner cases to check</h2>
+<table>
+<tr><th>Input</th><th>What should happen</th></tr>
+<tr><td>A range of one box (<code>left = right</code>)</td><td>Works unchanged: <code>prefix[left + 1] − prefix[left]</code> is that one box.</td></tr>
+<tr><td>A range starting at index 0</td><td>The start marker is marker 0, which is <code>0</code>. No special case.</td></tr>
+<tr><td>The whole array</td><td><code>prefix[n] − prefix[0]</code>: the last marker, which is the grand total.</td></tr>
+<tr><td>Empty array</td><td><code>prefix</code> is just <code>[0]</code>. There are no valid ranges to ask about.</td></tr>
+</table>
+
+<h2>8. Check yourself</h2>
+<p>Answer from memory — no scrolling up.</p>
+
+<div class="quiz" data-answer="3" data-explain="Marker i holds the total of the first i numbers. That is why marker 0 is 0: the total of no numbers.">
+<p class="q">What does <code>prefix[i]</code> hold?</p>
+<ul>
+<li><button class="opt">The total of the last i numbers</button></li>
+<li><button class="opt">The single number sitting at index i</button></li>
+<li><button class="opt">The average of the first i numbers</button></li>
+<li><button class="opt">The total of the first i numbers</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="1" data-explain="The end marker is right + 1, because marker i covers the first i boxes. Subtract the start marker, prefix[left], to remove everything before the range.">
+<p class="q">Which formula gives the total of indices left to right?</p>
+<ul>
+<li><button class="opt">prefix[right] minus prefix[left]</button></li>
+<li><button class="opt">prefix[right+1] minus prefix[left]</button></li>
+<li><button class="opt">prefix[right+1] plus prefix[left]</button></li>
+<li><button class="opt">prefix[right] minus prefix[left+1]</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="2" data-explain="Many range-total questions about one array is the prefix-sum trigger. A rule-following longest run is a variable window; exactly-k totals are a fixed window; removing in place is read/write.">
+<p class="q">Which problem is the signal for prefix sums?</p>
+<ul>
+<li><button class="opt">Longest run where a rule stays true</button></li>
+<li><button class="opt">Best total of any exactly k neighbours</button></li>
+<li><button class="opt">Answer many range-sum questions about one array</button></li>
+<li><button class="opt">Remove every copy of that one value</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<h2>Now you try</h2>
+<p>Two practice files are waiting in <code>arrays/</code>, statements only:</p>
+
+<ul>
+<li><code>rangeSumQuery.js</code> — LeetCode 303. This is the lesson, almost word for word: build the markers once in the constructor, answer each <code>sumRange</code> with one subtraction.</li>
+<li><code>findPivotIndex.js</code> — LeetCode 724. The stretch: you do not need the whole marker array here. Two numbers are enough — the grand total, and a running total of what you have passed so far. The box you are standing on splits the array into a left total and a right total.</li>
+</ul>
+
+<h2>Read this next</h2>
+<p>
+<strong>Primary source:</strong> the USACO Guide's
+<a href="https://usaco.guide/silver/prefix-sums">Introduction to Prefix Sums</a>
+— the same build loop and the same "extra zero in front" trick, with the O(N + Q)
+comparison. Also NeetCode's <a href="https://neetcode.io/roadmap">Arrays &amp; Hashing</a>
+section, where prefix sums live. More on the
+<a href="../reference/resources.html">Resources page</a>.</p>
+
+<div class="callout no-print">
+<strong>Your teacher is part of the loop.</strong> Try the two files, then share
+them and I'll check them. Or ask me to trace the markers on a different array,
+quiz you again, or explain anything that felt fuzzy.
+</div>
+
+<p class="footer-note">
+Terms used here: <a href="../reference/glossary.html">prefix sum</a>.
+Quick reference: <a href="../reference/patterns-cheat-sheet.html">Patterns cheat sheet</a>.
+</p>
+
+<div class="nav">
+  <span><a href="0004-sliding-window-variable-size.html">← Lesson 4</a></span>
+  <span><a href="../index.html">Course hub</a></span>
+  <span>Course complete — see the hub for what's next</span>
+</div>
+
+</body>
+</html>

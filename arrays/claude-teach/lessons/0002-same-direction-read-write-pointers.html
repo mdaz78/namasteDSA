@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2 — Same-Direction Read/Write Pointers</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/array-viz.js"></script>
+<script src="../assets/quiz.js"></script>
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Lesson 2 of 4 patterns</p>
+<h1>Same-Direction Read/Write Pointers</h1>
+<p class="subtitle">A Scanner who checks every box, and a Collector who only moves the keepers to the front. That's the entire pattern.</p>
+
+<div class="callout">
+<strong>Your win for this lesson.</strong> When a problem says "remove /
+keep / dedupe elements <em>in place</em>", you will reach for a
+<code>read</code>/<code>write</code> pass on reflex — and you'll see that you
+already wrote one, in <code>removeDuplicates.js</code>, without knowing its name.
+</div>
+
+<h2>1. The picture — forget code for a minute</h2>
+
+<p>
+Picture one shelf of boxes. Two people are walking along it, left to right,
+never backward:</p>
+
+<ul>
+<li>The <strong>Scanner</strong> looks at every single box, one at a time. Nothing skips past the Scanner.</li>
+<li>The <strong>Collector</strong> stands at the front of the shelf, at the next empty spot. Whenever the Scanner hands over a box worth keeping, the Collector puts it down right where they're standing, then takes one step forward.</li>
+</ul>
+
+<p>
+That's the entire idea. In code, the Scanner is called <code>read</code> and the
+Collector is called <code>write</code> — same two jobs, just the words used in
+every course and interview.</p>
+
+<div class="rule-box">
+<h3>The one rule, spelled out</h3>
+<p>Every single step of the loop, exactly this happens:</p>
+<ul>
+<li><strong>ALWAYS:</strong> the Scanner (<code>read</code>) looks at the next box and asks one yes/no question about it: <em>"is this one a keeper?"</em></li>
+<li><strong>ONLY IF THE ANSWER IS YES:</strong> the Collector (<code>write</code>) places that box down at their current spot, then steps forward once.</li>
+<li><strong>IF THE ANSWER IS NO:</strong> nothing else happens. The Collector doesn't move. That box is simply left behind.</li>
+</ul>
+<p>Nothing else ever happens. That's the whole algorithm.</p>
+</div>
+
+<p>Follow it on <code>[9, -1, 7]</code>, keeping only positive numbers:</p>
+
+<figure>
+<div class="arrayviz" data-cells="9, -1, 7" data-pointers="write:0, read:0" data-highlight="0"></div>
+<figcaption>Start. Scanner and Collector both at index 0.</figcaption>
+</figure>
+
+<table>
+<tr><th>Scanner looks at</th><th>Keeper?</th><th>Collector does</th></tr>
+<tr><td>index 0 → <code>9</code></td><td>Yes, positive</td><td>Places 9 at index 0 (already there). Steps to index 1.</td></tr>
+<tr><td>index 1 → <code>-1</code></td><td>No</td><td>Nothing. Stays at index 1.</td></tr>
+<tr><td>index 2 → <code>7</code></td><td>Yes, positive</td><td>Places 7 at index 1 — <strong>overwriting the -1</strong>. Steps to index 2.</td></tr>
+</table>
+
+<figure>
+<div class="arrayviz" data-cells="9, 7, 7" data-pointers="write:2" data-highlight="0,1"></div>
+<figcaption>Done. Collector stopped at index 2 — that means 2 boxes were kept. Read the first 2: <code>[9, 7]</code>. The 3rd cell is leftover junk nobody looks at.</figcaption>
+</figure>
+
+<div class="callout">
+<strong>"Wait — doesn't overwriting the -1 destroy something?"</strong> No. By the
+time the Collector writes over a spot, the Scanner has <em>already looked at
+it and already rejected it</em>. The Collector can never get ahead of the
+Scanner — it only ever writes into spots the Scanner is done with. Nothing
+needed later ever gets erased.
+</div>
+
+<p>
+That yes/no question — <em>"is this one a keeper?"</em> — is called the
+<strong>keep question</strong>. It's the only thing that changes from problem to
+problem; the Scanner-and-Collector mechanism above never changes.</p>
+
+<h2>2. The same mechanism in your own <code>removeDuplicates.js</code></h2>
+
+<p>
+You already solved this — same Scanner-and-Collector idea, just with a
+different keep question. Here it is again, with the pattern's real names
+swapped in for <code>k</code> and <code>i</code> — same code, same logic:</p>
+
+<pre><code>var removeDuplicates = function (nums) {
+  let write = 0;                       // was: k
+
+  for (let read = 0; read &lt; nums.length; read++) {   // was: i
+    if (nums[read] &gt; nums[write]) {    // "keep" rule: strictly bigger than
+      write += 1;                      //   the last kept value means it's new
+      nums[write] = nums[read];
+    }
+  }
+
+  return write + 1;
+};</code></pre>
+
+<p>
+<code>k</code> is just <code>write</code> with a different name.</p>
+
+<p>
+The "keep" question here is: <strong>have I already saved this value?</strong>
+The array is sorted, so this trick works: the moment a value is bigger than the
+last one you saved, it must be new — you can't have seen it before, because
+everything before it in a sorted array is smaller or equal. That's the whole
+reason the check is <code>nums[read] &gt; nums[write]</code>.</p>
+
+<div class="callout">
+<strong>"Why not just compare <code>nums[read]</code> to
+<code>nums[read + 1]</code>, the next element?"</strong> Tempting — "a duplicate
+is equal to its neighbor" is how you'd say it in English. Two problems: on the
+<em>last</em> index, <code>nums[read + 1]</code> doesn't exist, so you'd need a
+special case just for that. More importantly, it asks the wrong question — "is
+there a duplicate sitting next to this one in the raw array?" — instead of the
+question you actually need answered: <strong>"have I already saved this
+value?"</strong> <code>nums[write]</code> already <em>is</em> the last value you
+saved, so comparing against it answers the real question directly, with no
+neighbor-peeking and no out-of-bounds risk.
+</div>
+
+<p>Trace it on <code>[1, 1, 2, 2, 3]</code>:</p>
+
+<figure>
+<div class="arrayviz" data-cells="1, 1, 2, 2, 3" data-pointers="write:0, read:0"></div>
+<figcaption><code>read</code> = 0, 1: <code>nums[read]</code> is 1, same as <code>nums[write]</code> (1) — not a keep, skip both times. <code>write</code> stays at 0.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 2, 2, 2, 3" data-pointers="write:1, read:2" data-highlight="1,2"></div>
+<figcaption><code>read</code> = 2: <code>nums[2]</code> is 2, bigger than <code>nums[write]</code> (1) — keep it. <code>write</code> moves to 1, <code>nums[1] = 2</code>.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 2, 2, 2, 3" data-pointers="write:1, read:3"></div>
+<figcaption><code>read</code> = 3: <code>nums[3]</code> is 2, same as <code>nums[write]</code> (2) — not a keep, skip. <code>write</code> stays at 1.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 2, 3, 2, 3" data-pointers="write:2, read:4" data-highlight="2,4"></div>
+<figcaption><code>read</code> = 4: <code>nums[4]</code> is 3, bigger than <code>nums[write]</code> (2) — keep it. <code>write</code> moves to 2, <code>nums[2] = 3</code>. Loop ends.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 2, 3, 2, 3" data-pointers="write:2" data-highlight="0,1,2"></div>
+<figcaption>Return <code>write + 1 = 3</code>. The first 3 cells, <code>[1, 2, 3]</code>, are the answer — everything after is leftover junk nobody reads.</figcaption>
+</figure>
+
+<p>
+<code>write</code> moved twice. <code>read</code> moved five times. That gap is
+the whole trick: every value <code>read</code> looked at but didn't keep just
+gets left behind, with nothing extra needed to "remove" it.</p>
+
+<h2>3. The general template</h2>
+
+<p>
+Every same-direction read/write problem is this same shape. Only one line
+changes: the "keep" question.</p>
+
+<pre><code>function readWritePass(nums, /* whatever the rule needs */) {
+  let write = 0;
+
+  for (let read = 0; read &lt; nums.length; read++) {
+    if (/* keep nums[read]? — yes/no question goes here */) {
+      nums[write] = nums[read];
+      write += 1;
+    }
+  }
+
+  return write; // how many values you kept
+}</code></pre>
+
+<p>
+Small difference from <code>removeDuplicates</code>: here <code>write</code>
+moves <em>after</em> the copy, and we return <code>write</code> plain, not
+<code>write + 1</code>. That's because here <code>write</code> means "how many
+kept so far", while in your solution <code>k</code> meant "the index of the last
+kept one" — same count, one off. Both styles are fine; use whichever matches how
+the problem asks for its answer.</p>
+
+<h2>4. The trigger — memorise this</h2>
+
+<div class="trigger">
+<strong>"Remove / keep / filter / dedupe elements in place"</strong> → reach for
+same-direction read/write pointers. Start both at 0. Walk <code>read</code>
+across the whole array. Each step, ask the keep question. Answer yes →
+<code>write</code> copies the value and moves forward one. Answer no → do
+nothing.
+</div>
+
+<p>Other problems, same shape, different keep question:</p>
+<ul>
+<li>Remove all occurrences of a value — "is this not the value I'm deleting?" (<code>nums[read] !== val</code>)</li>
+<li>Move all zeros to the end — "is this not zero?"</li>
+<li>Remove duplicates, but allow up to two of each value</li>
+</ul>
+
+<h2>5. Corner cases to check</h2>
+<table>
+<tr><th>Input</th><th>What should happen</th></tr>
+<tr><td>Empty array <code>[]</code></td><td>Loop never runs. <code>write</code> stays 0 — return the right "zero kept" value for the problem.</td></tr>
+<tr><td>Nothing gets removed (all keeps)</td><td><code>write</code> advances every step, so <code>write === read</code> the whole time.</td></tr>
+<tr><td>Everything gets removed (no keeps)</td><td><code>write</code> never moves past 0. Make sure the return value matches "zero kept", not "zero minus one".</td></tr>
+<tr><td>All elements identical</td><td>Only the first one is a "keep" (for a dedupe rule) — the rest are skipped.</td></tr>
+</table>
+
+<h2>6. Check yourself</h2>
+<p>Answer from memory — no scrolling up.</p>
+
+<div class="quiz" data-answer="1" data-explain="write only advances when read finds a keeper — it marks the next open slot for one.">
+<p class="q">What does the write pointer track?</p>
+<ul>
+<li><button class="opt">The total count of the whole array</button></li>
+<li><button class="opt">The next slot for a kept value</button></li>
+<li><button class="opt">The current slot being read right now</button></li>
+<li><button class="opt">The last index that failed the check</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="3" data-explain="In-place removal/filtering/deduping is the trigger for read/write pointers — different from a sorted-pair search or a range-sum problem." >
+<p class="q">Which clue signals this pattern?</p>
+<ul>
+<li><button class="opt">Find a pair inside a sorted array</button></li>
+<li><button class="opt">Sum values across many array ranges fast</button></li>
+<li><button class="opt">Search for one value using binary search</button></li>
+<li><button class="opt">Remove or keep elements in the array</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="2" data-explain="read advances every single iteration; write only advances on a keep, so write can never get ahead of read.">
+<p class="q">How does the write pointer move compared to read?</p>
+<ul>
+<li><button class="opt">Write and read always move together exactly</button></li>
+<li><button class="opt">Write never moves during the whole loop</button></li>
+<li><button class="opt">Write moves the same or fewer times</button></li>
+<li><button class="opt">Write always moves more times than read</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<h2>Now you try</h2>
+<p>
+<code>arrays/removeElement.js</code> already has the LeetCode problem statement
+waiting for you — no solution in it yet. Same shape as above: <code>write = 0</code>,
+walk <code>read</code> across the array, and the keep question is "is this not
+the value I'm deleting?" Give it a go before reading further lessons.</p>
+
+<h2>Read this next</h2>
+<p>
+<strong>Primary source:</strong> NeetCode's
+<a href="https://neetcode.io/roadmap">Two Pointers</a> section covers "Move
+Zeroes" and "Remove Duplicates from Sorted Array" — both this exact pattern.
+More sources on the <a href="../reference/resources.html">Resources page</a>.</p>
+
+<div class="callout no-print">
+<strong>Your teacher is part of the loop.</strong> Once you've had a go at
+<code>removeElement.js</code>, share it and I'll check it — or ask me to trace
+it step by step, quiz you again, or explain anything that felt fuzzy.
+</div>
+
+<p class="footer-note">
+Terms used here: <a href="../reference/glossary.html">same-direction two
+pointers, read pointer, write pointer, in-place</a>.
+Quick reference: <a href="../reference/patterns-cheat-sheet.html">Patterns cheat sheet</a>.
+</p>
+
+<div class="nav">
+  <span><a href="0001-two-pointers-opposite-ends.html">← Lesson 1</a></span>
+  <span><a href="../index.html">Course hub</a></span>
+  <span>Next: Sliding window (ask your teacher)</span>
+</div>
+
+</body>
+</html>

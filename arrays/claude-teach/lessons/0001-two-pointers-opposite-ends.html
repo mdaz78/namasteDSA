@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 — Two Pointers from Opposite Ends</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/array-viz.js"></script>
+<script src="../assets/quiz.js"></script>
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Lesson 1 of 4 patterns</p>
+<h1>Two Pointers from Opposite Ends</h1>
+<p class="subtitle">One marker at each end of the array. Walk them toward each other. That's the whole pattern.</p>
+
+<div class="callout">
+<strong>Your win for this lesson.</strong> When a problem gives you a
+<em>sorted</em> array and asks you to <em>find a pair</em>, you will reach for
+this pattern on reflex, write its five lines from memory, and know why it is
+O(n) instead of O(n²).
+</div>
+
+<h2>1. The picture</h2>
+
+<p>
+Imagine two fingers on an array. The <strong>left</strong> finger starts on the
+first element. The <strong>right</strong> finger starts on the last element.
+Each step, you look at the two elements under your fingers, make a decision, and
+move <em>one</em> finger inward. You stop when the fingers meet.</p>
+
+<figure>
+<div class="arrayviz" data-cells="1, 3, 4, 6, 8, 11" data-pointers="left:0, right:5"></div>
+<figcaption>Start: <code>left</code> at index 0, <code>right</code> at index 5.</figcaption>
+</figure>
+
+<div class="rule-box">
+<h3>The one rule, spelled out</h3>
+<p>Every single step of the loop, exactly this happens:</p>
+<ul>
+<li><strong>ALWAYS:</strong> look at the two values under your fingers and make one decision about them.</li>
+<li><strong>THEN:</strong> move exactly <em>one</em> finger one step inward. Never both, never two steps, never backward.</li>
+<li><strong>STOP</strong> when the two fingers meet or cross.</li>
+</ul>
+<p>Nothing else ever happens. Which finger you move depends on the problem — that
+decision is the only part that changes.</p>
+</div>
+
+<p>
+Because each step moves a finger and the fingers only ever move inward, you take
+at most <code>n</code> steps total. One pass. That is the entire reason this
+pattern exists: it replaces a double <code>for</code> loop (checking every pair,
+O(n²)) with a single walk (O(n)).</p>
+
+<h2>2. Worked example — reverse an array in place</h2>
+
+<p>
+The simplest use: flip an array end-to-end <a href="#gloss">in place</a> (no
+second array). Swap the ends, then step both fingers inward, and repeat.</p>
+
+<pre><code>function reverse(nums) {
+  let left = 0;
+  let right = nums.length - 1;
+
+  while (left &lt; right) {
+    [nums[left], nums[right]] = [nums[right], nums[left]]; // swap the ends
+    left += 1;
+    right -= 1;
+  }
+  return nums;
+}</code></pre>
+
+<p>Watch it run on <code>[5, 7, 2, 9]</code>:</p>
+
+<figure>
+<div class="arrayviz" data-cells="5, 7, 2, 9" data-pointers="left:0, right:3" data-highlight="0,3"></div>
+<figcaption>Step 1 — swap 5 and 9 → <code>[9, 7, 2, 5]</code>. Move both inward.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="9, 7, 2, 5" data-pointers="left:1, right:2" data-highlight="1,2"></div>
+<figcaption>Step 2 — swap 7 and 2 → <code>[9, 2, 7, 5]</code>. Move both inward.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="9, 2, 7, 5" data-pointers="left:2, right:1"></div>
+<figcaption>Now <code>left</code> (2) is past <code>right</code> (1). <code>left &lt; right</code> is false — stop. Done.</figcaption>
+</figure>
+
+<p>
+Four elements, two swaps, done. Extra memory used: two number variables. That is
+O(1) space — see the <a href="../../../timeAndSpaceComplextiy/reference/big-o-cheat-sheet.html">Big-O cheat sheet</a> from your last course.</p>
+
+<h2>3. The interview payoff — two-sum on a sorted array</h2>
+
+<p>
+Here is where the pattern earns its keep. <em>Given a sorted array and a target,
+return the two values that add up to the target.</em></p>
+
+<p>
+Brute force checks every pair: two nested loops, O(n²). With opposite-ends
+pointers you use the fact that the array is <strong>sorted</strong>:</p>
+
+<ul>
+<li>Look at <code>nums[left] + nums[right]</code>.</li>
+<li>Sum <strong>too big</strong>? The only way to get smaller is a smaller
+number on the right — move <code>right</code> one step <em>left</em>.</li>
+<li>Sum <strong>too small</strong>? Move <code>left</code> one step <em>right</em>
+for a bigger number.</li>
+<li>Sum <strong>equal</strong>? Found it.</li>
+</ul>
+
+<div class="callout">
+<strong>"Wait — when I move a finger, am I throwing a number away? What if it
+was part of the answer?"</strong> It can't have been. Take
+<code>[1, 3, 4, 6, 8, 11]</code> with <code>target = 10</code>. Right now
+<code>1 + 11 = 12</code>, too big. Even the <em>smallest</em> number in the
+array (the <code>1</code>) is already too much when paired with <code>11</code>.
+Every other partner is bigger than <code>1</code>, so it would be worse. So
+<code>11</code> can never be part of the answer — safe to drop. Same logic in
+the other direction: if the sum is too small, the <em>biggest</em> partner
+(<code>right</code>) still wasn't enough, so nothing smaller will be either, and
+<code>left</code> is safe to drop.
+</div>
+
+<pre><code>function twoSumSorted(nums, target) {
+  let left = 0;
+  let right = nums.length - 1;
+
+  while (left &lt; right) {
+    const sum = nums[left] + nums[right];
+    if (sum === target) return [nums[left], nums[right]];
+    if (sum &lt; target) left += 1;   // need bigger  → move left up
+    else right -= 1;                 // need smaller → move right down
+  }
+  return []; // no pair
+}</code></pre>
+
+<figure>
+<div class="arrayviz" data-cells="1, 3, 4, 6, 8, 11" data-pointers="left:0, right:5"></div>
+<figcaption><code>target = 10</code>. Sum = 1 + 11 = 12, too big → move <code>right</code> to index 4.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 3, 4, 6, 8, 11" data-pointers="left:0, right:4"></div>
+<figcaption>Sum = 1 + 8 = 9, too small → move <code>left</code> to index 1.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 3, 4, 6, 8, 11" data-pointers="left:1, right:4" data-highlight="1,4"></div>
+<figcaption>Sum = 3 + 8 = 11, too big → move <code>right</code> to index 3.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 3, 4, 6, 8, 11" data-pointers="left:1, right:3" data-highlight="1,3"></div>
+<figcaption>Sum = 3 + 6 = 9, too small → move <code>left</code> to index 2.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="1, 3, 4, 6, 8, 11" data-pointers="left:2, right:3" data-highlight="2,3"></div>
+<figcaption>Sum = 4 + 6 = 10 = target. Return <code>[4, 6]</code>.</figcaption>
+</figure>
+
+<h2>4. The trigger — memorise this</h2>
+
+<div class="trigger">
+<strong>Sorted array + "find a pair / two values / a match"</strong> → reach for
+opposite-ends two pointers. Start <code>left = 0</code>, <code>right = n - 1</code>,
+loop while <code>left &lt; right</code>, move one pointer per step based on a
+comparison.
+</div>
+
+<p>Other problems the same shape solves:</p>
+<ul>
+<li>Is this array a palindrome? (compare ends, move inward)</li>
+<li>Container with most water (move the shorter wall inward)</li>
+<li>Squares of a sorted array (biggest square comes from one end or the other)</li>
+</ul>
+
+<h2>5. Corner cases to check</h2>
+<table>
+<tr><th>Input</th><th>What should happen</th></tr>
+<tr><td>Empty array <code>[]</code></td><td><code>right = -1</code>, loop never runs. Return the "not found" value.</td></tr>
+<tr><td>One element <code>[7]</code></td><td><code>left === right</code>, loop never runs. No pair possible.</td></tr>
+<tr><td>Pair is the two ends</td><td>Found on the first check.</td></tr>
+<tr><td>No pair exists</td><td>Pointers cross, loop exits, return <code>[]</code>.</td></tr>
+</table>
+
+<h2>6. Check yourself</h2>
+<p>Answer from memory — no scrolling up.</p>
+
+<div class="quiz" data-answer="2" data-explain="left starts at index 0, right starts at the last index, and they move toward each other.">
+<p class="q">Where do the two pointers start in this pattern?</p>
+<ul>
+<li><button class="opt">Both at the end of the array</button></li>
+<li><button class="opt">One at middle, one at the end</button></li>
+<li><button class="opt">One at the start, one at end</button></li>
+<li><button class="opt">Both at the start of the array</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="1" data-explain="A sorted array plus a pair goal is the trigger. Sortedness is what lets you decide which pointer to move.">
+<p class="q">Which problem is the signal to use this pattern?</p>
+<ul>
+<li><button class="opt">The array is jumbled and you seek a peak</button></li>
+<li><button class="opt">The array is sorted and you seek a pair</button></li>
+<li><button class="opt">The array is jumbled and you seek a pair</button></li>
+<li><button class="opt">The array is sorted and you seek a peak</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="3" data-explain="Too big means you need a smaller sum. The largest term is on the right, so move right inward to a smaller value.">
+<p class="q">In two-sum on a sorted array, the sum is too big. You should:</p>
+<ul>
+<li><button class="opt">Move the left pointer one step right</button></li>
+<li><button class="opt">Move the right pointer two steps left</button></li>
+<li><button class="opt">Move the left pointer two steps right</button></li>
+<li><button class="opt">Move the right pointer one step left</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<h2>Read this next</h2>
+<p>
+<strong>Primary source:</strong> watch NeetCode's
+<a href="https://neetcode.io/roadmap">Two Pointers</a> section on the roadmap —
+the "Valid Palindrome" and "Two Sum II" walkthroughs are this exact pattern in
+under 15 minutes. More sources on the
+<a href="../reference/resources.html">Resources page</a>.</p>
+
+<div class="callout no-print">
+<strong>Your teacher is part of the loop.</strong> Ask the Claude Code session
+anything that is fuzzy: "walk me through <code>twoSumSorted</code> on a different
+array", "why <code>left &lt; right</code> and not <code>left &lt;= right</code>?",
+or "quiz me on this again tomorrow". That back-and-forth is what makes it stick.
+</div>
+
+<p id="gloss" class="footer-note">
+Terms used here: <a href="../reference/glossary.html">two pointers, opposite-ends
+two pointers, in-place, trigger</a>.
+Quick reference: <a href="../reference/patterns-cheat-sheet.html">Patterns cheat sheet</a>.
+</p>
+
+<div class="nav">
+  <span><a href="../index.html">← Course hub</a></span>
+  <span>Next: Same-direction read / write pointers (ask your teacher)</span>
+</div>
+
+</body>
+</html>

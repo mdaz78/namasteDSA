@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3 — Sliding Window (Fixed Size)</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/array-viz.js"></script>
+<script src="../assets/quiz.js"></script>
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Lesson 3</p>
+<h1>Sliding Window (Fixed Size)</h1>
+<p class="subtitle">A frame that always shows exactly <em>k</em> boxes. Slide it one step: one box leaves, one box arrives. Fix the total instead of recounting it.</p>
+
+<div class="callout">
+<strong>Your win for this lesson.</strong> When a problem asks for the best,
+worst, or average of <em>every run of exactly k neighbours</em>, you will reach
+for a sliding frame on reflex, and know why it does about 2 steps of work per
+slide instead of k.
+</div>
+
+<h2>1. The picture — forget code for a minute</h2>
+
+<p>
+Picture a shelf of numbered boxes and a <strong>picture frame</strong> that fits
+exactly <em>k</em> boxes. Whatever is inside the frame is what you can see. Say
+<em>k</em> = 3: the frame always shows 3 boxes side by side.</p>
+
+<p>Now slide the frame one step to the right. Only two things change:</p>
+
+<ul>
+<li>One box <strong>leaves</strong> — the leftmost box falls out of view. Call it the <strong>leaver</strong>.</li>
+<li>One box <strong>arrives</strong> — a new box slides into view on the right. Call it the <strong>newcomer</strong>.</li>
+</ul>
+
+<p>
+The other <em>k − 1</em> boxes stay exactly where they were. So if you already
+know the total of what was in the frame, you do <strong>not</strong> need to
+add up all <em>k</em> boxes again. Take the old total, take away the leaver, add
+the newcomer. Done.</p>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:0, right:2" data-highlight="0,1,2"></div>
+<figcaption>The frame (yellow) shows 3 boxes: <code>2, 1, 5</code>. <code>left</code> and <code>right</code> mark the frame's two edges.</figcaption>
+</figure>
+
+<div class="rule-box">
+<h3>The one rule, spelled out</h3>
+<p><strong>Once, at the start — fill the frame:</strong> add up the first <em>k</em> numbers. That's your first total. It is also your best total so far.</p>
+<p><strong>Then every step, exactly this happens:</strong></p>
+<ul>
+<li><strong>SLIDE:</strong> the frame moves one step right.</li>
+<li><strong>ADD</strong> the newcomer to the total.</li>
+<li><strong>SUBTRACT</strong> the leaver from the total.</li>
+<li><strong>COMPARE:</strong> if this total beats your best so far, remember it.</li>
+</ul>
+<p><strong>Stop</strong> when the frame reaches the end of the shelf.</p>
+</div>
+
+<h2>2. Follow it on a real example</h2>
+
+<p>
+Question: <em>what is the biggest total of any 3 boxes side by side?</em> The
+boxes are <code>[2, 1, 5, 1, 3, 2]</code> and <em>k</em> = 3.</p>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:0, right:2" data-highlight="0,1,2"></div>
+<figcaption>Fill the frame: <code>2 + 1 + 5 = 8</code>. Best so far: 8.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:1, right:3" data-highlight="1,2,3"></div>
+<figcaption>Slide 1. Newcomer <code>1</code>, leaver <code>2</code>. Total: <code>8 + 1 − 2 = 7</code>. Best stays 8.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:2, right:4" data-highlight="2,3,4"></div>
+<figcaption>Slide 2. Newcomer <code>3</code>, leaver <code>1</code>. Total: <code>7 + 3 − 1 = 9</code>. New best: 9.</figcaption>
+</figure>
+
+<figure>
+<div class="arrayviz" data-cells="2, 1, 5, 1, 3, 2" data-pointers="left:3, right:5" data-highlight="3,4,5"></div>
+<figcaption>Slide 3. Newcomer <code>2</code>, leaver <code>5</code>. Total: <code>9 + 2 − 5 = 6</code>. Best stays 9. The frame hit the end — stop.</figcaption>
+</figure>
+
+<table>
+<tr><th>Step</th><th>Frame shows</th><th>Newcomer</th><th>Leaver</th><th>Total</th><th>Best so far</th></tr>
+<tr><td>Fill</td><td><code>2, 1, 5</code></td><td>—</td><td>—</td><td>8</td><td>8</td></tr>
+<tr><td>Slide 1</td><td><code>1, 5, 1</code></td><td>1</td><td>2</td><td>8 + 1 − 2 = 7</td><td>8</td></tr>
+<tr><td>Slide 2</td><td><code>5, 1, 3</code></td><td>3</td><td>1</td><td>7 + 3 − 1 = 9</td><td>9</td></tr>
+<tr><td>Slide 3</td><td><code>1, 3, 2</code></td><td>2</td><td>5</td><td>9 + 2 − 5 = 6</td><td>9</td></tr>
+</table>
+
+<p>The answer is <strong>9</strong> (the boxes <code>5, 1, 3</code>).</p>
+
+<h2>3. Now the code</h2>
+
+<p>
+The same rule, written down. <code>right</code> is the index of the newcomer;
+the frame always ends at <code>right</code>.</p>
+
+<pre><code>function maxSumOfK(nums, k) {
+  let total = 0;
+  for (let i = 0; i &lt; k; i++) {
+    total += nums[i];                 // fill the frame
+  }
+  let best = total;                   // the first frame is our best so far
+
+  for (let right = k; right &lt; nums.length; right++) {
+    total += nums[right];             // ADD the newcomer
+    total -= nums[right - k];         // SUBTRACT the leaver
+    best = Math.max(best, total);     // COMPARE
+  }
+
+  return best;
+}</code></pre>
+
+<div class="callout">
+<strong>"Where does <code>right - k</code> come from?"</strong> At any moment the
+frame holds the <em>k</em> boxes ending at <code>right</code>. The box just
+outside the frame, on its left, is the one that fell out — and that sits
+<em>k</em> places behind <code>right</code>. Check it on Slide 1 above:
+<code>right = 3</code>, <code>k = 3</code>, so the leaver is
+<code>nums[3 − 3] = nums[0] = 2</code>. ✓ It matches the table.
+</div>
+
+<h2>4. Why this is fast</h2>
+
+<p>
+The slow way recounts every frame from scratch: about <em>k</em> additions for
+each of roughly <em>n</em> positions, so about <em>n × k</em> work. With 100,000
+boxes and a frame of 50,000, that is billions of additions.</p>
+
+<p>
+The sliding way does exactly two operations per slide — one add, one subtract —
+so about <em>2n</em> work: <strong>O(n)</strong> time, and only a couple of
+number variables: <strong>O(1)</strong> space.</p>
+
+<p>
+Notice the habit behind it, the same one from the duplicates lesson: <em>don't
+recompute what you already know.</em> The old total already contains
+<em>k − 1</em> of the boxes you need. Reuse it.</p>
+
+<h2>5. The trigger — memorise this</h2>
+
+<div class="trigger">
+<strong>"Best / worst / average / count over every run of exactly <em>k</em>
+consecutive elements"</strong> → fixed sliding window. Fill the frame once, then
+slide: add the newcomer, subtract the leaver, compare.
+</div>
+
+<p>You now have three triggers. Say which is which from memory:</p>
+<table>
+<tr><th>The problem says…</th><th>Reach for</th></tr>
+<tr><td>Sorted array, find a pair</td><td><a href="0001-two-pointers-opposite-ends.html">Opposite-ends two pointers</a></td></tr>
+<tr><td>Remove / keep / dedupe in place</td><td><a href="0002-same-direction-read-write-pointers.html">Read / write pointers</a></td></tr>
+<tr><td>Best or average of every run of exactly k neighbours</td><td>Fixed sliding window (this lesson)</td></tr>
+</table>
+
+<h2>6. Corner cases to check</h2>
+<table>
+<tr><th>Input</th><th>What should happen</th></tr>
+<tr><td><em>k</em> equals the array length</td><td>Only one frame fits. The slide loop never runs. The answer is the first total.</td></tr>
+<tr><td><em>k</em> = 1</td><td>Each box is its own frame. The answer is the largest single number.</td></tr>
+<tr><td>All numbers negative, e.g. <code>[-3, -1, -2, -4]</code>, <em>k</em> = 2</td><td>Start <code>best</code> at the <strong>first frame's total</strong>, not at <code>0</code>. Starting at <code>0</code> would beat every real frame and give a wrong answer of 0.</td></tr>
+<tr><td>Array shorter than <em>k</em></td><td>No frame fits. LeetCode promises this never happens; in an interview, ask what to return.</td></tr>
+</table>
+
+<h2>7. Check yourself</h2>
+<p>Answer from memory — no scrolling up.</p>
+
+<div class="quiz" data-answer="1" data-explain="Exactly one box leaves on the left and one arrives on the right. The other k − 1 boxes stay put, which is why you never need to recount them.">
+<p class="q">When the frame slides one step, what changes?</p>
+<ul>
+<li><button class="opt">Two leave the window, two enter it</button></li>
+<li><button class="opt">One leaves the window, one enters it</button></li>
+<li><button class="opt">None leave the window, none enter it</button></li>
+<li><button class="opt">All of the numbers inside get replaced</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="2" data-explain="The newcomer is added and the leaver is subtracted. The old total already contains everything else in the frame.">
+<p class="q">How do you update the total after one slide?</p>
+<ul>
+<li><button class="opt">Add the leaver and subtract the newcomer</button></li>
+<li><button class="opt">Add the newcomer and add the leaver</button></li>
+<li><button class="opt">Add the newcomer and subtract the leaver</button></li>
+<li><button class="opt">Subtract the newcomer and subtract the leaver</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<div class="quiz" data-answer="3" data-explain="A fixed size k plus 'every run of neighbours' is the trigger. Sorted-pair search is opposite-ends pointers; removing in place is read/write; summing many ranges is prefix sums (later).">
+<p class="q">Which problem is the signal for a fixed sliding window?</p>
+<ul>
+<li><button class="opt">Sum any range of numbers many times</button></li>
+<li><button class="opt">Find a pair summing to the target</button></li>
+<li><button class="opt">Remove every copy of one given value</button></li>
+<li><button class="opt">Best total of any k consecutive numbers</button></li>
+</ul>
+<p class="feedback" aria-live="polite"></p>
+</div>
+
+<h2>Now you try</h2>
+<p>
+<code>arrays/maxAverageSubarray.js</code> is waiting — LeetCode 643, <em>Maximum
+Average Subarray I</em>. The problem statement is there; the solution is not.
+It is the exact same frame, with one extra step at the end: an average is a
+total divided by <em>k</em>. Watch the all-negative corner case.</p>
+
+<p>
+Coming next: what if the frame's size is <em>not</em> fixed — "the <em>longest</em>
+run where…"? That is the variable-size window, Lesson 4.</p>
+
+<h2>Read this next</h2>
+<p>
+<strong>Primary source:</strong> Hello Interview's
+<a href="https://www.hellointerview.com/learn/code/sliding-window/maximum-sum-of-subarrays-of-size-k">Maximum Sum of Subarrays of Size K</a>
+— this exact problem, same add-the-newcomer / subtract-the-leaver update, in
+about five minutes. Also NeetCode's
+<a href="https://neetcode.io/roadmap">Sliding Window</a> section. More on the
+<a href="../reference/resources.html">Resources page</a>.</p>
+
+<div class="callout no-print">
+<strong>Your teacher is part of the loop.</strong> Try
+<code>maxAverageSubarray.js</code>, then share it and I'll check it. Or ask me to
+trace the frame on a different array, quiz you again, or explain anything that
+felt fuzzy.
+</div>
+
+<p class="footer-note">
+Terms used here: <a href="../reference/glossary.html">sliding window</a>.
+Quick reference: <a href="../reference/patterns-cheat-sheet.html">Patterns cheat sheet</a>.
+</p>
+
+<div class="nav">
+  <span><a href="0002-same-direction-read-write-pointers.html">← Lesson 2</a></span>
+  <span><a href="../index.html">Course hub</a></span>
+  <span>Next: Variable-size window (ask your teacher)</span>
+</div>
+
+</body>
+</html>
