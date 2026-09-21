@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array Patterns — Cheat Sheet</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Reference</p>
+<h1>Cheat Sheet</h1>
+<p class="subtitle">Trigger → template → complexity. Print this. One row filled in per lesson.</p>
+
+<h2>Pattern picker</h2>
+<table>
+<tr><th>The problem says…</th><th>Reach for</th><th>Status</th></tr>
+<tr>
+  <td>Sorted array, "find a pair / two values summing to X / a match from both ends"</td>
+  <td><strong>Opposite-ends two pointers</strong></td>
+  <td class="good">Lesson 1</td>
+</tr>
+<tr>
+  <td>"Remove / move / keep some elements in place", "dedupe a sorted array"</td>
+  <td><strong>Same-direction two pointers</strong> (read / write)</td>
+  <td class="good">Lesson 2</td>
+</tr>
+<tr>
+  <td>"Best / worst / average of every run of exactly <em>k</em> neighbours"</td>
+  <td><strong>Sliding window — fixed size</strong></td>
+  <td class="good">Lesson 3</td>
+</tr>
+<tr>
+  <td>"Longest / shortest contiguous subarray or substring where…"</td>
+  <td><strong>Sliding window — variable size</strong></td>
+  <td class="good">Lesson 4</td>
+</tr>
+<tr>
+  <td>"Sum / count over many ranges", "subarray summing to K"</td>
+  <td><strong>Prefix sums</strong></td>
+  <td class="good">Lesson 5</td>
+</tr>
+</table>
+
+<h2>1 · Opposite-ends two pointers</h2>
+
+<div class="rule-box">
+<h3>Trigger</h3>
+<p>Sorted input + you need a <em>pair</em> (or to compare the two ends and work inward).</p>
+<h3>Template</h3>
+<pre><code>let left = 0;
+let right = nums.length - 1;
+
+while (left &lt; right) {
+  // inspect nums[left] and nums[right]
+  if (/* found it */) return /* answer */;
+  if (/* need a bigger value */) left += 1;
+  else right -= 1;
+}
+return /* not found */;</code></pre>
+<h3>Complexity</h3>
+<p>Time <strong>O(n)</strong> — each pointer moves at most <code>n</code> times.
+Space <strong>O(1)</strong> — two index variables.</p>
+<h3>Corner cases</h3>
+<p>Empty array (loop skipped) · one element (<code>left === right</code>, skipped)
+· pair is the two ends (found immediately) · no pair (pointers cross).</p>
+<h3>Uses</h3>
+<p>Reverse in place · palindrome check · two-sum on sorted · container with most
+water · squares of a sorted array.</p>
+</div>
+
+<h2>2 · Same-direction read/write pointers</h2>
+
+<div class="rule-box">
+<h3>Trigger</h3>
+<p>"Remove / keep / filter / dedupe elements <em>in place</em>."</p>
+<h3>Template</h3>
+<pre><code>let write = 0;
+
+for (let read = 0; read &lt; nums.length; read++) {
+  if (/* keep nums[read]? */) {
+    nums[write] = nums[read];
+    write += 1;
+  }
+}
+
+return write; // count of kept elements</code></pre>
+<h3>Complexity</h3>
+<p>Time <strong>O(n)</strong> — <code>read</code> visits each element once.
+Space <strong>O(1)</strong> — two index variables, no second array.</p>
+<h3>Corner cases</h3>
+<p>Empty array (loop skipped, <code>write</code> stays 0) · nothing removed
+(<code>write === read</code> throughout) · everything removed (<code>write</code>
+never leaves 0 — check the return value matches "zero kept") · all elements
+identical (only the first passes a dedupe rule).</p>
+<h3>Uses</h3>
+<p>Remove duplicates from sorted array · remove all occurrences of a value ·
+move zeroes to the end · remove duplicates allowing at most two.</p>
+</div>
+
+<h2>3 · Sliding window — fixed size</h2>
+
+<div class="rule-box">
+<h3>Trigger</h3>
+<p>"Best / worst / average / count over every run of exactly <em>k</em> consecutive elements."</p>
+<h3>Template</h3>
+<pre><code>let total = 0;
+for (let i = 0; i &lt; k; i++) total += nums[i];   // fill the frame
+let best = total;                                // NOT 0 — negatives!
+
+for (let right = k; right &lt; nums.length; right++) {
+  total += nums[right];        // newcomer in
+  total -= nums[right - k];    // leaver out
+  best = Math.max(best, total);
+}
+return best;</code></pre>
+<h3>Complexity</h3>
+<p>Time <strong>O(n)</strong> — two operations per slide instead of <em>k</em>
+(brute force is O(n·k)). Space <strong>O(1)</strong>.</p>
+<h3>Corner cases</h3>
+<p><em>k</em> = array length (one frame, slide loop skipped) · <em>k</em> = 1
+(answer is the largest element) · all negatives (start <code>best</code> at the
+first total, not 0) · array shorter than <em>k</em> (no frame fits).</p>
+<h3>Uses</h3>
+<p>Maximum sum / average of size <em>k</em> · count windows meeting a condition
+· find the best fixed-length stretch in a series.</p>
+</div>
+
+<h2>4 · Sliding window — variable size</h2>
+
+<div class="rule-box">
+<h3>Trigger</h3>
+<p>"Longest (or shortest) run of neighbours where a rule holds", and no size <em>k</em> is given.</p>
+<h3>Template (longest)</h3>
+<pre><code>let left = 0, total = 0, best = 0;
+
+for (let right = 0; right &lt; nums.length; right++) {
+  total += nums[right];                       // stretch: newcomer joins
+  while (/* rule is broken, e.g. total &gt; limit */) {
+    total -= nums[left];                      // shrink: leaver drops out
+    left += 1;
+  }
+  best = Math.max(best, right - left + 1);    // record AFTER shrinking
+}
+return best;</code></pre>
+<h3>Variant (shortest)</h3>
+<p>Flip the loop: shrink <em>while the window is still valid</em>, and record
+the size <em>inside</em> the shrink loop (<code>Math.min</code>).</p>
+<h3>Complexity</h3>
+<p>Time <strong>O(n)</strong> — both edges only move forward, so each element
+enters once and leaves at most once (the inner <code>while</code> does not make it
+O(n²)). Space <strong>O(1)</strong>.</p>
+<h3>Corner cases</h3>
+<p>One number breaks the rule alone (frame empties, size <code>right - left + 1 = 0</code>)
+· everything fits (left edge never moves) · empty array (answer 0). <strong>A
+sum-based rule needs positive numbers</strong> — negatives can make dropping a
+leaver increase the total.</p>
+<h3>Uses</h3>
+<p>Longest run with total ≤ limit · max consecutive ones with at most <em>k</em>
+flips (LeetCode 1004) · minimum size subarray sum (LeetCode 209).</p>
+</div>
+
+<h2>5 · Prefix sums</h2>
+
+<div class="rule-box">
+<h3>Trigger</h3>
+<p>"Total (or count) of a range, asked many times on the same array."</p>
+<h3>Template</h3>
+<pre><code>const prefix = [0];                        // marker 0: nothing yet
+for (let i = 0; i &lt; nums.length; i++) {
+  prefix.push(prefix[i] + nums[i]);
+}
+
+// total of indices left..right (inclusive)
+const rangeSum = prefix[right + 1] - prefix[left];</code></pre>
+<h3>Complexity</h3>
+<p>Build <strong>O(n)</strong>, each query <strong>O(1)</strong>, so <em>q</em>
+queries cost O(n + q) instead of O(n·q). Space <strong>O(n)</strong> — you trade
+memory for speed.</p>
+<h3>Corner cases</h3>
+<p>Range of one box (<code>left = right</code>) · range starting at index 0
+(start marker is the leading <code>0</code>, no special case) · whole array
+(<code>prefix[n] - prefix[0]</code>) · empty array (<code>prefix = [0]</code>).
+Works with negative numbers.</p>
+<h3>Uses</h3>
+<p>Range sum query (LeetCode 303) · find pivot index (LeetCode 724, with a
+running total instead of the whole array) · counting subarrays that sum to
+<em>K</em> (later, paired with a hash map).</p>
+</div>
+
+<div class="footer-note">
+<p class="no-print">All five patterns are in. Back to the
+<a href="../index.html">course hub</a>.</p>
+</div>
+
+</body>
+</html>

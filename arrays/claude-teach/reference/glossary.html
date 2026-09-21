@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array Patterns — Glossary</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<p class="kicker">Array Patterns · Reference</p>
+<h1>Glossary</h1>
+<p class="subtitle">The canonical words for this course. Lessons use these, and only these, for the ideas they name.</p>
+
+<p>Terms grow one lesson at a time. All five planned patterns are now taught.</p>
+
+<h2>Terms</h2>
+
+<dl>
+<dt><strong>Pattern</strong></dt>
+<dd>A reusable problem shape with a standard code template. Recognising the
+pattern is most of the work; typing it is the rest.
+<br><em>Avoid:</em> trick, technique of the day</dd>
+
+<dt><strong>Trigger</strong></dt>
+<dd>The phrase in a problem statement that tells you which pattern to reach for
+(e.g. "sorted" + "find a pair" → opposite-ends two pointers).
+<br><em>Avoid:</em> hint, signal, keyword</dd>
+
+<dt><strong>Two pointers</strong></dt>
+<dd>Walking two index variables through an array under a rule, so one linear pass
+replaces a nested loop.
+<br><em>Avoid:</em> double loop, sliding two things</dd>
+
+<dt><strong>Opposite-ends two pointers</strong></dt>
+<dd>Two pointers that start at index <code>0</code> and <code>n - 1</code> and
+move toward each other until they meet. The go-to for "sorted array, find a
+pair".
+<br><em>Avoid:</em> converging pointers, left-right search</dd>
+
+<dt><strong>In-place</strong></dt>
+<dd>Working on the input array itself using O(1) extra space, instead of building
+a new array.
+<br><em>Avoid:</em> without a copy, mutating</dd>
+
+<dt><strong>Same-direction two pointers</strong></dt>
+<dd>Two pointers that both start at the front and move forward at different
+speeds — a slow <strong>write</strong> pointer and a fast <strong>read</strong>
+pointer, compacting kept elements into the front of the array. The go-to for
+"remove/keep/dedupe in place".
+<br><em>Avoid:</em> fast-slow pointers (reserved for cycle detection), runner technique</dd>
+
+<dt><strong>Read pointer</strong></dt>
+<dd>In a same-direction pass, the pointer that scans every element, one per loop
+iteration, deciding whether each is worth keeping. Nicknamed the
+<strong>Scanner</strong> in lessons.
+<br><em>Avoid:</em> i</dd>
+
+<dt><strong>Write pointer</strong></dt>
+<dd>In a same-direction pass, the pointer marking the next open slot for a kept
+element. Only advances when the read pointer finds a keeper. The answer is
+usually the final write value (or write + 1). Nicknamed the
+<strong>Collector</strong> in lessons.
+<br><em>Avoid:</em> k, dest, insert pointer</dd>
+
+<dt><strong>Keep question</strong></dt>
+<dd>The yes/no question a read/write pass asks about each element — "should
+this one end up in my final answer?" The only thing that changes between
+problems; the read/write mechanism around it never does.
+<br><em>Avoid:</em> keep rule, filter condition</dd>
+
+<dt><strong>Sliding window</strong></dt>
+<dd>A run of neighbouring elements (the frame) whose left and right edges only
+ever move forward. <strong>Fixed size:</strong> exactly <em>k</em> wide; both
+edges move together, the <strong>leaver</strong> drops out on the left and the
+<strong>newcomer</strong> joins on the right, so the total updates in O(1).
+<strong>Variable size:</strong> the right edge always steps and the left edge
+steps only while a rule is broken, so each element enters once and leaves at
+most once.
+<br><em>Avoid:</em> moving range, subarray scan</dd>
+
+<dt><strong>Prefix sum</strong></dt>
+<dd>An array where entry <em>i</em> holds the total of the first <em>i</em>
+elements (entry 0 is 0), so the total of any range is one subtraction:
+<code>prefix[right + 1] - prefix[left]</code>. Built once in O(n); each query is
+O(1).
+<br><em>Avoid:</em> cumulative array, running total array</dd>
+</dl>
+
+<div class="footer-note">
+<p class="no-print">Source of truth: <code>GLOSSARY.md</code>. Back to the
+<a href="../index.html">course hub</a>.</p>
+</div>
+
+</body>
+</html>

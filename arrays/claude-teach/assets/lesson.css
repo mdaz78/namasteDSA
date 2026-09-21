@@ -1,0 +1,172 @@
+/* Shared stylesheet for all Array Patterns lessons and reference docs.
+   Tufte-inspired: generous margins, readable serif body, restrained palette.
+   Prints cleanly on A4/Letter. Sister course to ../../timeAndSpaceComplextiy. */
+
+:root {
+  --ink: #1a1a1a;
+  --ink-soft: #555;
+  --rule: #d5d8d3;
+  --bg: #fbfcfb;
+  --accent: #1f4e5f;      /* deep teal, used sparingly */
+  --code-bg: #eef1ef;
+  --good: #1f5c2e;
+  --bad: #7a1f1f;
+  --hl: #fff3cd;          /* pointer / window highlight */
+  --maxw: 42rem;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+  margin: 0 auto;
+  max-width: var(--maxw);
+  padding: 4rem 1.5rem 6rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+h1 { font-size: 2rem; margin: 0 0 0.3rem; }
+h2 { font-size: 1.35rem; margin: 2.8rem 0 0.8rem; }
+h3 { font-size: 1.08rem; margin: 1.8rem 0 0.5rem; }
+
+.kicker {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+
+.subtitle { color: var(--ink-soft); font-style: italic; margin-top: 0; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
+
+code {
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+pre {
+  background: var(--code-bg);
+  border-left: 3px solid var(--rule);
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+.callout {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  background: #f0f5f6;
+  padding: 0.9rem 1.2rem;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+.callout strong { color: var(--accent); }
+
+.rule-box {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1rem 1.3rem;
+  margin: 1.5rem 0;
+}
+.rule-box h3 { margin-top: 0; }
+
+.trigger {
+  background: #fff;
+  border: 1px dashed var(--accent);
+  border-radius: 4px;
+  padding: 0.9rem 1.2rem;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+.trigger strong { color: var(--accent); }
+
+table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: -apple-system, sans-serif; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+
+figure { margin: 2rem 0; }
+figcaption { font-size: 0.82rem; color: var(--ink-soft); font-style: italic; margin-top: 0.5rem; text-align: center; }
+
+.good { color: var(--good); font-weight: 600; }
+.bad  { color: var(--bad);  font-weight: 600; }
+
+/* --- Array visualiser (paired with assets/array-viz.js) --- */
+.arrayviz { margin: 1.4rem 0; overflow-x: auto; }
+.av-row { display: flex; gap: 4px; }
+.av-cell {
+  min-width: 2.6rem; height: 2.6rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1px solid var(--ink-soft); border-radius: 3px; background: #fff;
+  font-family: "SF Mono", Menlo, monospace;
+}
+.av-cell.av-hl { background: var(--hl); border-color: #c9a227; }
+.av-val { font-size: 0.95rem; }
+.av-idx { font-size: 0.6rem; color: var(--ink-soft); }
+.av-ptrs { display: flex; gap: 4px; margin-top: 2px; }
+.av-slot {
+  min-width: 2.6rem; text-align: center;
+  font-family: -apple-system, sans-serif; font-size: 0.62rem; color: var(--accent);
+  line-height: 1.2;
+}
+.av-arrow { display: block; font-size: 0.9rem; }
+.av-name { display: block; font-weight: 600; }
+
+/* --- Quiz widget (paired with assets/quiz.js) --- */
+.quiz { border: 1px solid var(--rule); border-radius: 4px; padding: 1.2rem 1.4rem; margin: 1.5rem 0; background: #fff; }
+.quiz p.q { font-weight: 600; margin: 0 0 0.8rem; }
+.quiz ul { list-style: none; padding: 0; margin: 0; }
+.quiz li { margin: 0.4rem 0; }
+.quiz button.opt {
+  font: inherit; text-align: left; width: 100%;
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 3px;
+  padding: 0.5rem 0.8rem; cursor: pointer;
+}
+.quiz button.opt:hover { border-color: var(--accent); }
+.quiz button.opt.correct { background: #e8f2e9; border-color: var(--good); }
+.quiz button.opt.wrong   { background: #f6e9e9; border-color: var(--bad); }
+.quiz .feedback { margin-top: 0.8rem; font-size: 0.9rem; min-height: 1.2rem; }
+
+.nav { display: flex; justify-content: space-between; font-size: 0.85rem; margin-top: 3rem; }
+.footer-note { font-size: 0.85rem; color: var(--ink-soft); margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+
+/* --- Hub (index.html) --- */
+ol.roadmap { list-style: none; padding: 0; counter-reset: step; }
+ol.roadmap li { padding: 0.6rem 0; border-bottom: 1px solid var(--rule); display: flex; gap: 0.9rem; align-items: baseline; }
+ol.roadmap li::before { counter-increment: step; content: counter(step, decimal-leading-zero); font-family: "SF Mono", Menlo, monospace; font-size: 0.8rem; color: var(--ink-soft); }
+ol.roadmap .done { color: var(--good); font-weight: 600; }
+ol.roadmap .todo { color: var(--ink-soft); }
+.cardlinks { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.5rem 0; }
+.cardlinks a { display: block; border: 1px solid var(--rule); border-radius: 4px; padding: 0.8rem 1rem; text-decoration: none; background: #fff; }
+.cardlinks a:hover { border-color: var(--accent); }
+.cardlinks strong { display: block; }
+.cardlinks span { font-size: 0.85rem; color: var(--ink-soft); }
+@media (max-width: 34rem) { .cardlinks { grid-template-columns: 1fr; } }
+
+@media print {
+  body { background: #fff; padding: 0; max-width: none; font-size: 11pt; }
+  .quiz button.opt { border: 1px solid #999; }
+  a { color: var(--ink); text-decoration: none; }
+  .nav, .footer-note .no-print { display: none; }
+}
