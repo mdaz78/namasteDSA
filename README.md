@@ -9,7 +9,8 @@ Problems are grouped by the section they appear in during the course.
 ```
 namasteDSA/
 ├── arrays/
-│   └── removeDuplicates.js
+│   ├── claude-teach/           # guided Array Patterns mini-course (open index.html)
+│   └── *.js                    # one file per problem (see the Arrays table)
 ├── timeAndSpaceComplextiy/     # guided Big-O mini-course (open index.html)
 │   ├── lessons/                # 6 interactive HTML lessons
 │   ├── reference/              # cheat sheet, glossary, resources
@@ -45,6 +46,39 @@ namasteDSA/
 | Problem                                                                                                   | File                         |
 | --------------------------------------------------------------------------------------------------------- | ---------------------------- |
 | [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) | `arrays/removeDuplicates.js` |
+| [Remove Element](https://leetcode.com/problems/remove-element/)                                           | `arrays/removeElement.js`    |
+| [Two Sum II - Input Array Is Sorted](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)      | `arrays/twoSumSorted.js`     |
+| Reverse an Array in Place                                                                                 | `arrays/reverseInPlace.js`   |
+| [Move Zeroes](https://leetcode.com/problems/move-zeroes/)                                                 | `arrays/moveZeroes.js`       |
+| [Remove Duplicates from Sorted Array II](https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/) | `arrays/removeDuplicatesII.js` |
+| [Sort Array By Parity](https://leetcode.com/problems/sort-array-by-parity/)                               | `arrays/sortArrayByParity.js` |
+| [Maximum Average Subarray I](https://leetcode.com/problems/maximum-average-subarray-i/)                   | `arrays/maxAverageSubarray.js` |
+| [Max Consecutive Ones III](https://leetcode.com/problems/max-consecutive-ones-iii/)                       | `arrays/maxConsecutiveOnesIII.js` |
+| [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/)                     | `arrays/minSubArrayLen.js`   |
+| [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/)                   | `arrays/rangeSumQuery.js`    |
+| [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/)                                       | `arrays/findPivotIndex.js`   |
+
+## Array Patterns
+
+A beginner-paced, interview-focused mini-course on the core array-problem
+patterns — two pointers, sliding window, prefix sums. Open
+[`arrays/claude-teach/index.html`](arrays/claude-teach/index.html) in a browser.
+
+| # | Pattern | Lesson |
+| - | ------- | ------ |
+| 1 | Opposite-ends two pointers | [`0001`](arrays/claude-teach/lessons/0001-two-pointers-opposite-ends.html) — reverse in place, two-sum on a sorted array |
+| 2 | Same-direction two pointers (read / write) | [`0002`](arrays/claude-teach/lessons/0002-same-direction-read-write-pointers.html) — decodes your own `removeDuplicates.js` |
+| 3 | Sliding window — fixed size | [`0003`](arrays/claude-teach/lessons/0003-sliding-window-fixed-size.html) — best of every run of k |
+| 4 | Sliding window — variable size | [`0004`](arrays/claude-teach/lessons/0004-sliding-window-variable-size.html) — longest / shortest run under a rule |
+| 5 | Prefix sums | [`0005`](arrays/claude-teach/lessons/0005-prefix-sums.html) — any range total in O(1) |
+
+Practice problems for each lesson (with LeetCode links) are listed in
+[`arrays/claude-teach/README.md`](arrays/claude-teach/README.md); every problem file
+in `arrays/` also carries its LeetCode link in the header comment.
+
+Reference: [Patterns Cheat Sheet](arrays/claude-teach/reference/patterns-cheat-sheet.html) ·
+[Glossary](arrays/claude-teach/reference/glossary.html) ·
+[Resources](arrays/claude-teach/reference/resources.html)
 
 ## Time & Space Complexity
 
