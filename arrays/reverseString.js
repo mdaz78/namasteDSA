@@ -34,3 +34,13 @@ var reverseString = function (s) {
     right -= 1;
   }
 };
+
+var reverseStringAlternativeSolution = function (s) {
+  const len = s.length;
+
+  for (let i = 0; i < len / 2; i++) {
+    let temp = s[i];
+    s[i] = s[len - 1 - i];
+    s[len - 1 - i] = temp;
+  }
+};
