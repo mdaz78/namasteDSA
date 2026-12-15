@@ -44,3 +44,21 @@ var reverseStringAlternativeSolution = function (s) {
     s[len - 1 - i] = temp;
   }
 };
+
+// tests:
+const { test, summary, firstArg } = require("../testUtils");
+
+// both solutions return nothing, so check s after the call
+for (const reverseFn of [reverseString, reverseStringAlternativeSolution]) {
+  console.log(`${reverseFn.name}: examples`);
+  test(reverseFn, [["h", "e", "l", "l", "o"]], ["o", "l", "l", "e", "h"], firstArg);
+  test(reverseFn, [["H", "a", "n", "n", "a", "h"]], ["h", "a", "n", "n", "a", "H"], firstArg);
+
+  console.log(`\n${reverseFn.name}: edge cases`);
+  test(reverseFn, [["a"]], ["a"], firstArg); // single character
+  test(reverseFn, [["a", "b"]], ["b", "a"], firstArg); // two characters
+  test(reverseFn, [["a", "b", "c"]], ["c", "b", "a"], firstArg); // odd length: middle stays
+  console.log();
+}
+
+summary();

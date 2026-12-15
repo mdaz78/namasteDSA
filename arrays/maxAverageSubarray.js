@@ -40,3 +40,19 @@ var findMaxAverage = function (nums, k) {
 
   return best / k;
 };
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+console.log("findMaxAverage: examples");
+test(findMaxAverage, [[1, 12, -5, -6, 50, 3], 4], 12.75);
+test(findMaxAverage, [[5], 1], 5);
+
+console.log("\nfindMaxAverage: edge cases");
+test(findMaxAverage, [[-1], 1], -1); // single negative number
+test(findMaxAverage, [[-1, -2, -3, -4], 2], -1.5); // all negatives
+test(findMaxAverage, [[0, 4, 0, 3, 2], 1], 4); // k = 1 is just the max
+test(findMaxAverage, [[4, 2, 1, 3, 3], 5], 2.6); // k = n is the whole array
+test(findMaxAverage, [[4, 2, 1, 3, 3], 2], 3); // best window at the start (ties)
+
+summary();

@@ -43,3 +43,19 @@
  */
 
 var pivotIndex = function (nums) {};
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+console.log("pivotIndex: examples");
+test(pivotIndex, [[1, 7, 3, 6, 5, 6]], 3);
+test(pivotIndex, [[1, 2, 3]], -1);
+test(pivotIndex, [[2, 1, -1]], 0);
+
+console.log("\npivotIndex: edge cases");
+test(pivotIndex, [[1]], 0); // single element: both sides are empty
+test(pivotIndex, [[0, 0, 0]], 0); // every index works, return the leftmost
+test(pivotIndex, [[-1, -1, 0, 1, 1, 0]], 5); // pivot on the right edge
+test(pivotIndex, [[-1, -1, -1, -1, -1, 0]], 2); // all negatives
+
+summary();

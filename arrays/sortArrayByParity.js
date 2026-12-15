@@ -26,3 +26,32 @@
  */
 
 var sortArrayByParity = function (nums) {};
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+// Any order inside the even block and the odd block is accepted, so sort
+// each block before comparing. Expected values list the sorted evens, then
+// the sorted odds.
+function sortEachBlock(result) {
+  if (!Array.isArray(result)) return result;
+  const firstOdd = result.findIndex((n) => n % 2 !== 0);
+  const split = firstOdd === -1 ? result.length : firstOdd;
+  const byValue = (a, b) => a - b;
+  return [
+    ...result.slice(0, split).sort(byValue),
+    ...result.slice(split).sort(byValue),
+  ];
+}
+
+console.log("sortArrayByParity: examples");
+test(sortArrayByParity, [[3, 1, 2, 4]], [2, 4, 1, 3], sortEachBlock);
+test(sortArrayByParity, [[0]], [0], sortEachBlock);
+
+console.log("\nsortArrayByParity: edge cases");
+test(sortArrayByParity, [[1]], [1], sortEachBlock); // single odd
+test(sortArrayByParity, [[2, 4, 6]], [2, 4, 6], sortEachBlock); // all even
+test(sortArrayByParity, [[1, 3, 5]], [1, 3, 5], sortEachBlock); // all odd
+test(sortArrayByParity, [[1, 2, 3, 4, 5, 6]], [2, 4, 6, 1, 3, 5], sortEachBlock); // alternating
+
+summary();

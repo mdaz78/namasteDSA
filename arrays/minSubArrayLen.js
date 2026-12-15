@@ -34,3 +34,19 @@
  */
 
 var minSubArrayLen = function (target, nums) {};
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+console.log("minSubArrayLen: examples");
+test(minSubArrayLen, [7, [2, 3, 1, 2, 4, 3]], 2);
+test(minSubArrayLen, [4, [1, 4, 4]], 1);
+test(minSubArrayLen, [11, [1, 1, 1, 1, 1, 1, 1, 1]], 0);
+
+console.log("\nminSubArrayLen: edge cases");
+test(minSubArrayLen, [1, [1]], 1); // single element hits the target
+test(minSubArrayLen, [15, [1, 2, 3, 4, 5]], 5); // needs the whole array
+test(minSubArrayLen, [11, [1, 2, 3, 4, 5]], 3); // window at the end
+test(minSubArrayLen, [3, [5, 1, 1]], 1); // one element overshoots the target
+
+summary();

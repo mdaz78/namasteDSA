@@ -64,29 +64,20 @@ var twoSumSorted = function (numbers, target) {
   return [];
 };
 
-// Example 1 from the prompt
-console.log(twoSumSorted([2, 7, 11, 15], 9)); // expected [1, 2]
+// tests:
+const { test, summary } = require("../testUtils");
 
-// Example 2 from the prompt
-console.log(twoSumSorted([2, 3, 4], 6)); // expected [1, 3]
+console.log("twoSumSorted: examples");
+test(twoSumSorted, [[2, 7, 11, 15], 9], [1, 2]);
+test(twoSumSorted, [[2, 3, 4], 6], [1, 3]);
+test(twoSumSorted, [[-1, 0], -1], [1, 2]); // negative numbers
 
-// Example 3 from the prompt — negative numbers
-console.log(twoSumSorted([-1, 0], -1)); // expected [1, 2]
+console.log("\ntwoSumSorted: edge cases");
+test(twoSumSorted, [[1, 3, 4, 6, 8, 11], 10], [3, 4]); // original scratch case
+test(twoSumSorted, [[1, 2], 3], [1, 2]); // smallest possible array (length 2)
+test(twoSumSorted, [[3, 3], 6], [1, 2]); // pair is a duplicate value
+test(twoSumSorted, [[-3, -1, 0, 2, 5], 1], [2, 4]); // answer in the middle, not at either end
+test(twoSumSorted, [[1, 2, 3, 4, 5], 3], [1, 2]); // only the two smallest numbers work
+test(twoSumSorted, [[1, 2, 3, 4, 5], 9], [4, 5]); // only the two largest numbers work
 
-// Original scratch case
-console.log(twoSumSorted([1, 3, 4, 6, 8, 11], 10)); // expected [3, 4]
-
-// Corner case: smallest possible array (length 2)
-console.log(twoSumSorted([1, 2], 3)); // expected [1, 2]
-
-// Corner case: pair is a duplicate value
-console.log(twoSumSorted([3, 3], 6)); // expected [1, 2]
-
-// Corner case: answer sits in the middle, not at either end
-console.log(twoSumSorted([-3, -1, 0, 2, 5], 1)); // expected [2, 4]
-
-// Corner case: target only reachable using the two smallest numbers
-console.log(twoSumSorted([1, 2, 3, 4, 5], 3)); // expected [1, 2]
-
-// Corner case: target only reachable using the two largest numbers
-console.log(twoSumSorted([1, 2, 3, 4, 5], 9)); // expected [4, 5]
+summary();

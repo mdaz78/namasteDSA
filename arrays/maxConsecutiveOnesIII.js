@@ -29,3 +29,19 @@
  */
 
 var longestOnes = function (nums, k) {};
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+console.log("longestOnes: examples");
+test(longestOnes, [[1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], 2], 6);
+test(longestOnes, [[0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1], 3], 10);
+
+console.log("\nlongestOnes: edge cases");
+test(longestOnes, [[0, 0, 0], 0], 0); // no ones, no flips
+test(longestOnes, [[1, 1, 1], 0], 3); // all ones
+test(longestOnes, [[0, 0, 0], 3], 3); // flip everything
+test(longestOnes, [[1, 0, 1], 1], 3); // one flip joins two runs
+test(longestOnes, [[0, 0, 1, 1, 1, 0, 0], 0], 3); // k = 0: longest run of ones
+
+summary();

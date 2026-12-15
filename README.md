@@ -26,6 +26,14 @@ namasteDSA/
     └── starPatterns.js
 ```
 
+## Running the tests
+
+Every problem file ends with its own tests, built on the shared helper in `testUtils.js`. Run a file with Node to see a ✅ or ❌ for each case and a pass/fail count:
+
+```sh
+node arrays/maxProfit.js
+```
+
 ## Problems
 
 ### Warm Up

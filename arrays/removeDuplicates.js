@@ -64,3 +64,19 @@ var removeDuplicates = function (nums) {
 
   return write + 1;
 };
+
+// tests:
+const { test, summary, firstK } = require("../testUtils");
+
+// check the first k elements of nums, where k is the returned value
+console.log("removeDuplicates: examples");
+test(removeDuplicates, [[1, 1, 2]], [1, 2], firstK);
+test(removeDuplicates, [[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]], [0, 1, 2, 3, 4], firstK);
+
+console.log("\nremoveDuplicates: edge cases");
+test(removeDuplicates, [[1]], [1], firstK); // single element
+test(removeDuplicates, [[1, 2, 3]], [1, 2, 3], firstK); // no duplicates
+test(removeDuplicates, [[2, 2, 2]], [2], firstK); // all the same
+test(removeDuplicates, [[-3, -3, 0, 5, 5]], [-3, 0, 5], firstK); // negatives
+
+summary();

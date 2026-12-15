@@ -53,3 +53,19 @@
  */
 
 var removeDuplicatesII = function (nums) {};
+
+// tests:
+const { test, summary, firstK } = require("../testUtils");
+
+// check the first k elements of nums, where k is the returned value
+console.log("removeDuplicatesII: examples");
+test(removeDuplicatesII, [[1, 1, 1, 2, 2, 3]], [1, 1, 2, 2, 3], firstK);
+test(removeDuplicatesII, [[0, 0, 1, 1, 1, 1, 2, 3, 3]], [0, 0, 1, 1, 2, 3, 3], firstK);
+
+console.log("\nremoveDuplicatesII: edge cases");
+test(removeDuplicatesII, [[1]], [1], firstK); // single element
+test(removeDuplicatesII, [[1, 1]], [1, 1], firstK); // a pair is allowed
+test(removeDuplicatesII, [[1, 1, 1, 1]], [1, 1], firstK); // all the same
+test(removeDuplicatesII, [[1, 2, 3]], [1, 2, 3], firstK); // no duplicates
+
+summary();

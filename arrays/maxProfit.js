@@ -46,3 +46,19 @@ var maxProfit = function (prices) {
 
   return maxProfit;
 };
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+console.log("maxProfit: examples");
+test(maxProfit, [[7, 1, 5, 3, 6, 4]], 5);
+test(maxProfit, [[7, 6, 4, 3, 1]], 0);
+
+console.log("\nmaxProfit: edge cases");
+test(maxProfit, [[5]], 0); // one day: cannot sell
+test(maxProfit, [[1, 2]], 1); // two days, rising
+test(maxProfit, [[3, 3, 3]], 0); // flat prices
+test(maxProfit, [[2, 4, 1]], 2); // the later minimum is not the answer
+test(maxProfit, [[2, 1, 2, 1, 0, 1, 2]], 2); // minimum comes late
+
+summary();

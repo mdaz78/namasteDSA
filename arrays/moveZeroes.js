@@ -26,3 +26,19 @@
  */
 
 var moveZeroes = function (nums) {};
+
+// tests:
+const { test, summary, firstArg } = require("../testUtils");
+
+// moveZeroes returns nothing, so check nums after the call
+console.log("moveZeroes: examples");
+test(moveZeroes, [[0, 1, 0, 3, 12]], [1, 3, 12, 0, 0], firstArg);
+test(moveZeroes, [[0]], [0], firstArg);
+
+console.log("\nmoveZeroes: edge cases");
+test(moveZeroes, [[1, 2, 3]], [1, 2, 3], firstArg); // no zeros
+test(moveZeroes, [[0, 0, 1]], [1, 0, 0], firstArg); // zeros at the start
+test(moveZeroes, [[1, 0]], [1, 0], firstArg); // already in place
+test(moveZeroes, [[-1, 0, -2, 0]], [-1, -2, 0, 0], firstArg); // negatives keep their order
+
+summary();

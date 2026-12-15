@@ -50,3 +50,22 @@ NumArray.prototype.sumRange = function (left, right) {};
  * var obj = new NumArray(nums)
  * var param_1 = obj.sumRange(left,right)
  */
+
+// tests:
+const { test, summary } = require("../testUtils");
+
+// Builds a NumArray from nums, then runs each [left, right] query on it.
+function sumRanges(nums, queries) {
+  const numArray = new NumArray(nums);
+  return queries.map(([left, right]) => numArray.sumRange(left, right));
+}
+
+console.log("NumArray: examples");
+test(sumRanges, [[-2, 0, 3, -5, 2, -1], [[0, 2], [2, 5], [0, 5]]], [1, -1, -3]);
+
+console.log("\nNumArray: edge cases");
+test(sumRanges, [[5], [[0, 0]]], [5]); // single element
+test(sumRanges, [[1, 2, 3, 4], [[1, 1], [0, 3], [1, 2], [3, 3]]], [2, 10, 5, 4]); // single-index and full ranges
+test(sumRanges, [[-1, -2, -3], [[0, 2], [1, 2]]], [-6, -5]); // all negatives
+
+summary();

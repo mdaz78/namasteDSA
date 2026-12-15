@@ -69,3 +69,19 @@ var removeElement = function (nums, val) {
 
   return write;
 };
+
+// tests:
+const { test, summary, firstKSorted } = require("../testUtils");
+
+// check the first k elements of nums (in any order), where k is the returned value
+console.log("removeElement: examples");
+test(removeElement, [[3, 2, 2, 3], 3], [2, 2], firstKSorted);
+test(removeElement, [[0, 1, 2, 2, 3, 0, 4, 2], 2], [0, 0, 1, 3, 4], firstKSorted);
+
+console.log("\nremoveElement: edge cases");
+test(removeElement, [[], 0], [], firstKSorted); // empty array
+test(removeElement, [[1], 1], [], firstKSorted); // remove the only element
+test(removeElement, [[2, 2, 2], 2], [], firstKSorted); // remove everything
+test(removeElement, [[4, 5], 3], [4, 5], firstKSorted); // val not present
+
+summary();
