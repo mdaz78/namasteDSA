@@ -65,6 +65,16 @@ node arrays/maxProfit.js
 | [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/)                     | `arrays/minSubArrayLen.js`   |
 | [Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/)                   | `arrays/rangeSumQuery.js`    |
 | [Find Pivot Index](https://leetcode.com/problems/find-pivot-index/)                                       | `arrays/findPivotIndex.js`   |
+| [Container With Most Water](https://leetcode.com/problems/container-with-most-water/)                    | `arrays/containerWithMostWater.js` |
+| [3Sum](https://leetcode.com/problems/3sum/)                                                               | `arrays/threeSum.js`         |
+| [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/)                                   | `arrays/mergeSortedArray.js` |
+| [String Compression](https://leetcode.com/problems/string-compression/)                                   | `arrays/stringCompression.js` |
+| [Permutation in String](https://leetcode.com/problems/permutation-in-string/)                             | `arrays/permutationInString.js` |
+| [Maximum Number of Vowels in a Substring of Given Length](https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/) | `arrays/maxVowels.js` |
+| [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | `arrays/longestSubstringWithoutRepeating.js` |
+| [Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/)                       | `arrays/minimumWindowSubstring.js` |
+| [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)                              | `arrays/subarraySumEqualsK.js` |
+| [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)                | `arrays/productExceptSelf.js` |
 
 ## Array Patterns
 

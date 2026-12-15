@@ -142,3 +142,15 @@ Four patterns, in this order:
   Process slip to avoid: I once used a throwaway regex substitution that
   overwrote a real line in the cheat sheet (repaired). Make edits with exact,
   intended replacements only.
+- 2026-09-22: Added 10 extra practice problems (2 per pattern), picked for
+  company-interview frequency (Amazon, Meta, Google, Microsoft, Bloomberg —
+  verified via search, not memory): 11 Container With Most Water, 15 3Sum
+  (pattern 1); 88 Merge Sorted Array, 443 String Compression (pattern 2);
+  567 Permutation in String, 1456 Max Vowels in a Substring (pattern 3);
+  3 Longest Substring Without Repeating Characters, 76 Minimum Window
+  Substring (pattern 4); 560 Subarray Sum Equals K, 238 Product of Array
+  Except Self (pattern 5). Same stub format as existing files: statement +
+  LeetCode link in header, no solution. Flagged in the course README that 560
+  and 76 don't fit the plain Lesson 4/5 templates as-is (negative numbers /
+  need a hash map of prefix-sum counts) — worth a note if the user starts
+  those two before Lesson 4/5 fluency is solid. Both READMEs updated.

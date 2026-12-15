@@ -77,6 +77,31 @@ link in its header comment; the solution is yours to write.
 | 5 | [303. Range Sum Query - Immutable](https://leetcode.com/problems/range-sum-query-immutable/) | [`rangeSumQuery.js`](../rangeSumQuery.js) |
 | 5 | [724. Find Pivot Index](https://leetcode.com/problems/find-pivot-index/) | [`findPivotIndex.js`](../findPivotIndex.js) |
 
+## More practice — 10 extra problems, chosen for interview frequency
+
+Same format: LeetCode statement in the file, link in the header comment,
+solution left for you. Picked two per pattern, favouring problems that come up
+often at Amazon, Meta, Google, Microsoft and similar companies (company tags
+per LeetCode discussion threads and community trackers).
+
+| Lesson | Problem | Companies (reported) | File |
+| ------ | ------- | --------------------- | ---- |
+| 1 | [11. Container With Most Water](https://leetcode.com/problems/container-with-most-water/) | Amazon, Google, Microsoft, Bloomberg, Apple | [`containerWithMostWater.js`](../containerWithMostWater.js) |
+| 1 | [15. 3Sum](https://leetcode.com/problems/3sum/) | Meta, Amazon, Microsoft — one of the most repeated interview questions overall | [`threeSum.js`](../threeSum.js) |
+| 2 | [88. Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/) | Meta, Amazon, Microsoft, Apple, Bloomberg | [`mergeSortedArray.js`](../mergeSortedArray.js) |
+| 2 | [443. String Compression](https://leetcode.com/problems/string-compression/) | Google, Amazon, Microsoft | [`stringCompression.js`](../stringCompression.js) |
+| 3 | [567. Permutation in String](https://leetcode.com/problems/permutation-in-string/) | Microsoft, Amazon, Meta | [`permutationInString.js`](../permutationInString.js) |
+| 3 | [1456. Maximum Number of Vowels in a Substring of Given Length](https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/) | Amazon, Google | [`maxVowels.js`](../maxVowels.js) |
+| 4 | [3. Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | Amazon, Meta, Bloomberg — the canonical variable-window problem | [`longestSubstringWithoutRepeating.js`](../longestSubstringWithoutRepeating.js) |
+| 4 | [76. Minimum Window Substring](https://leetcode.com/problems/minimum-window-substring/) (Hard) | Meta, Amazon, Google, Microsoft, LinkedIn | [`minimumWindowSubstring.js`](../minimumWindowSubstring.js) |
+| 5 | [560. Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) | Meta, Google, Amazon, Microsoft | [`subarraySumEqualsK.js`](../subarraySumEqualsK.js) |
+| 5 | [238. Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) | Amazon, Meta, Microsoft, Apple — prefix/suffix product, same idea as prefix sum without the sum | [`productExceptSelf.js`](../productExceptSelf.js) |
+
+Two are worth a heads-up before you start:
+
+- **3Sum** builds on Lesson 1: sort first, then fix one number and run opposite-ends two pointers on the rest, skipping duplicate values so the output has no repeated triplets.
+- **Subarray Sum Equals K** and **Minimum Window Substring** don't fit the plain templates from Lessons 4–5 on their own — `nums` can be negative here, so a shrinking window can't be trusted to only get smaller (the same trap Lesson 4 flagged), and the fix is a prefix sum paired with a hash map of counts seen so far. Ask your teacher before diving in if that combination isn't already familiar.
+
 ## How to continue
 
 The lessons are done; what is left is fluency. In a Claude Code session in this
