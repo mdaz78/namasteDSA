@@ -62,4 +62,25 @@ const isPalindromeEfficientVersion = (x) => {
   return toTest === reversedHalf || toTest === Math.floor(reversedHalf / 10);
 };
 
-console.log(isPalindromeWithoutStringConversion(121));
+// tests:
+const { test, summary } = require("../../testUtils");
+
+for (const palindromeFn of [
+  isPalindrome,
+  isPalindromeWithoutStringConversion,
+  isPalindromeEfficientVersion,
+]) {
+  console.log(`${palindromeFn.name}: should be true:`);
+  test(palindromeFn, [121], true);
+  test(palindromeFn, [0], true); // zero
+  test(palindromeFn, [7], true); // single digit
+  test(palindromeFn, [1221], true); // even number of digits
+
+  console.log(`\n${palindromeFn.name}: should be false:`);
+  test(palindromeFn, [-121], false); // negative
+  test(palindromeFn, [10], false); // trailing zero
+  test(palindromeFn, [123], false);
+  console.log();
+}
+
+summary();

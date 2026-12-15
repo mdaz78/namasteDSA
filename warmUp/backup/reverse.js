@@ -41,7 +41,18 @@ var reverse = function (x) {
   return x < 0 ? reversed * -1 : reversed;
 };
 
-console.log(reverse(-123));
-console.log(reverse(123));
+// tests:
+const { test, summary } = require("../../testUtils");
 
-console.log(reverse(1534236469));
+console.log("reverse: examples");
+test(reverse, [123], 321);
+test(reverse, [-123], -321);
+test(reverse, [120], 21);
+
+console.log("\nreverse: edge cases");
+test(reverse, [0], 0); // zero
+test(reverse, [1534236469], 0); // reversed value overflows 32 bits
+test(reverse, [-2147483648], 0); // smallest 32-bit integer overflows too
+test(reverse, [1463847412], 2147483641); // just inside the limit
+
+summary();
